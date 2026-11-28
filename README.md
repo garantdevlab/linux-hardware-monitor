@@ -4,7 +4,97 @@ I started Linux Hardware Monitor for my own Linux systems because I wanted a det
 
 Linux Hardware Monitor is a desktop application built with C++20 and Qt 6 Widgets. On a standard launch, it reads available hwmon sensors through libsensors and distributes the tree of physical devices and measurement types across the visible panels. The table shows current readings and session minimums, maximums, and averages.
 
+## Features
+
+### Sensor tables
+
+Browse readings grouped by device and measurement type. Arrange the sensor tree across one, two, or three side-by-side panels. Each table has up to five columns for the sensor name, current value, session minimum, maximum, and average. Column widths can be adjusted independently in each panel.
+
+| Sensor table | Multi-panel sensor view |
+| --- | --- |
+| [![Linux Hardware Monitor sensor table](docs/screenshots/preview01.png)](docs/screenshots/preview01.png) | [![Another view of the Linux Hardware Monitor sensor table](docs/screenshots/preview02.png)](docs/screenshots/preview02.png) |
+
+### Monitoring dashboard
+
+Add up to **24 readings** as resizable tiles. Display them as numbers, line charts, bars, speedometer-style gauges, circular indicators, or heat maps where supported. Keep the dashboard visible on a second monitor to follow temperatures, clock speeds, and other readings while you work or play.
+
+| Monitoring dashboard | Tile visualizations |
+| --- | --- |
+| [![Linux Hardware Monitor dashboard](docs/screenshots/preview03.png)](docs/screenshots/preview03.png) | [![Monitoring dashboard with another tile layout](docs/screenshots/preview04.png)](docs/screenshots/preview04.png) |
+
+### Appearance and languages
+
+Choose a theme and adjust font size, table density, row striping, highlighting, and icons. Set tile sizes, colors, display ranges, and layouts to suit your screen.
+
+The interface is available in **English, Russian, German, French, Spanish, Simplified Chinese, and Arabic**. Arabic uses a right-to-left layout.
+
+### Diagnostics and sensor limits
+
+Inspect available sensor sources and investigate missing readings. Save a diagnostic snapshot, record a diagnostic session, or run the built-in CPU self-test.
+
+Set your own warning thresholds for individual readings. Tile display ranges can be configured independently of warning thresholds.
+
+<details>
+<summary>Interface settings and sensor behavior</summary>
+
+#### Compact sensor table
+
+On the tested system, the table uses the system font at 9 pt by default, with 18 logical pixel rows and 23 logical pixel headers. Heights are derived from font metrics and grow with the font size. Qt handles scaling to physical pixels. OpenType `tnum` is enabled when the font supports tabular figures. The item delegate caches nine compact type indicators. Cells are drawn without individual widgets.
+
+Numbers are right-aligned and names are left-aligned. All five columns can be resized independently in each panel. The name column initially adapts to the window width. After manual resizing, widths are saved and changes in readings do not widen the columns. Truncated text displays an ellipsis, and the full text is available in a tooltip.
+
+Reading states have distinct text styles. Fresh readings use regular text. Stale readings use `[~]` and italics. Unavailable readings show `—`. Errors show `! Error` in bold. A measured `0 RPM` remains zero. Selection uses the Qt palette. Hover updates only the previously and currently hovered rows and resets on scrolling or expansion.
+
+#### Window layout
+
+The toolbar buttons `1 | 2 | 3` immediately change the number of visible tables. Dividers are draggable, and visible panels stay open. The panels share the width equally the first time a layout is selected. When switching 2→1→2 or 3→1→3, the previous sizes for that layout are restored and QSplitter scales them to the available space. Clicking the active layout button leaves its sizes as set.
+
+The three QTreeView instances are created once. Each panel has its own projection of a shared SensorTreeModel. Hidden panels retain their headers and column widths. If a panel is too narrow, its table scrolls horizontally so the remaining columns are accessible. The window can stay narrower than the combined width of all columns.
+
+Panels are filled from left to right in source order. Continuation headers repeat the group hierarchy, and each sensor occupies one row. Clicking any instance of a group header controls that group's expansion in every panel. If the list exceeds the window height, the last panel scrolls through the remaining rows.
+
+#### Application settings
+
+Choose the interface language on the first settings tab. English is the default. Available languages are English, Русский, Deutsch, Français, Español, 简体中文, and العربية. Confirm the selection to apply it while the window is open and keep it across restarts. Arabic enables a right-to-left layout, and the other languages use left-to-right layout. Number formatting follows the system locale independently of the interface language. JSON formatting and CLI arguments remain language-independent. The catalogs cover the interface and command-line messages. Editable catalogs live in `translations/`. The `update_translations` target refreshes the list of strings, and the build embeds the compiled catalogs.
+
+The toolbar gear opens the **General**, **Monitoring**, and **Interface** tabs. **Apply** saves all pending changes and leaves the dialog open. **OK** also closes the dialog. **Cancel** discards edits made since the last confirmation. The defaults button loads factory settings into the draft for the entire application, including the default set of up to ten built-in monitoring tiles and their visualizations. Confirming that reset with **Apply** or **OK** also resets tile sizes, colors, scales, charts, thresholds, table and window layout, statistics, and history. Saved user verifications and previously exported files are preserved. Before confirmation, **Cancel** dismisses the reset. If initial discovery is still running, default tiles are selected once discovery finishes.
+
+Panel count, density, font size, alternating rows, highlighting, and icons update immediately. The main polling interval defaults to 2000 ms. Changing it takes effect after **Apply** or **OK** for libsensors, NVML, system telemetry, disk and network activity, and SMU in normal operation. RAPL, VID, and SMART keep their own intervals. Tile values and new history entries follow the underlying source. Smooth animations and the chart's moving time axis run independently of sensor polling. Slow sources use a 10-second interval. The statistics reset button on the **Monitoring** tab clears the minimum, maximum, and average immediately while preserving current readings and pending settings. Confirmed settings and the `1 | 2 | 3` selection are saved through QSettings in `$XDG_CONFIG_HOME/GarantDevLab/LinuxHardwareMonitor.ini`. `$XDG_CONFIG_HOME` defaults to `~/.config`.
+
+Closing the application saves the window size, maximized state, proportions for the two- and three-panel layouts, manually adjusted columns, and collapsed groups identified by stable keys. On Wayland, the compositor controls window placement. To start minimized, use the settings option or pass `--start-minimized` to the executable.
+
+The startup toggle manages `io.garantdevlab.LinuxHardwareMonitor.desktop` in the user's `$XDG_CONFIG_HOME/autostart` directory. The entry launches the current executable. If you move the build, confirm the startup setting again to update the path.
+
+#### Project structure and behavior
+
+- `src/main.cpp` creates QApplication and reports unexpected startup failures.
+- `src/app/` manages the window lifecycle, the event loop, and standard Qt logging to stderr.
+- `src/core/` defines reading types and typed application configuration.
+- `src/sensors/` contains the source interface, the background polling manager, and the libsensors backend.
+- `src/models/` contains the source SensorTreeModel and the SensorPanelModel projections.
+- `src/ui/` contains the window, SensorPanelLayout, the shared SensorTreeView, layout metrics, and SensorItemDelegate.
+
+`SensorId` stores the source, component, channel, and quantity. LibSensorsSource derives its key from the local hardware topology and the original feature name. Hardware changes may require remapping.
+
+Physical groups follow the local hardware topology and use available device metadata for their titles. Group and subgroup expansion states persist across launches. Tooltips retain the original channel names.
+
+`SensorReading` uses `std::optional<double>` and preserves measured zeros. The acquisition timestamp is stored separately from UI updates. Reading states are Fresh, Stale, Unavailable, and Error. Metadata retains the name, component, source, original designation, and both the original and normalized units. A reading becomes stale after three of its source's active polling intervals. Session statistics are held in memory and include new, finite Fresh readings.
+
+The manager calls `discover()` and `read()` in a worker thread dedicated to each source. In normal operation, libsensors is registered. SMART utilities and the NVML and libudev libraries are not build dependencies.
+
+The application reads sensor values as a regular user and provides no hardware controls. Root privileges are unnecessary for running the application.
+
+#### Default monitoring tiles for new profiles
+
+A new profile gets up to ten standard tiles once, after initial discovery and the first source readings. The default selection covers CPU temperature and utilization, a core-clock overview heat map, RAM, system drive temperature and I/O, temperature for an already active GPU, and receive and transmit rates for the primary network interface. If those readings are unavailable, the application may substitute available RAM, system drive utilization, or utilization for an already active GPU. The resulting layout may contain fewer than ten tiles. Fresh zero readings are valid. When the physical root drive or primary network interface cannot be identified unambiguously, the corresponding readings are skipped. The selection process uses no additional sources, Polkit prompts, or GPU wake-ups.
+
+The selected readings and visualizations are saved with a flag marking setup complete. Existing profiles are left as configured, including intentionally empty profiles. Clearing the layout or changing the interface language does not restore the initial tiles. An open settings dialog defers automatic selection. Applying its current list, even an empty one, confirms the user's layout. Canceling lets initial selection finish. The chosen startup page remains as configured.
+
+#### Sensor placement
+
 The shared `SensorModelCoordinator` model defines the table sections and their order. For unambiguous readings, the physical component and measurement type are sufficient. For other readings, the source specifies placement through `SensorPlacement` and an existing `SensorDisplayGroup`. For example, core voltage requests belong in `CoreVid`, power rail readings and PPT/TDC/EDC budgets in `RailPower`, and the memory controller clock in `MemoryController` under RAM. When adding a profile, choose existing categories based on what the readings represent. Sensor identifiers refer to channels independently of their position in the table.
+
+</details>
 
 ## Build and run
 
@@ -34,7 +124,21 @@ cmake --build build/release
 
 In Qt Creator, open `CMakeLists.txt`, select an existing Qt 6 Desktop kit, and choose a build directory. The project requires neither qmake nor Qt Designer.
 
+<details>
+<summary>Public source tree and release materials</summary>
+
+Version 0.2.0-1 includes the application, system and diagnostic helpers, module sources, DKMS, patches, build recipes, and third-party notices. Internal regression tests, QtTest, fixtures, test data generators, reference data, research scripts, and reports are kept outside the public tree. The application can be built without them. The **CPU self-test**, diagnostic recording, and opening external archives remain available in the application. See [recording and CPU self-test](docs/diagnostics/diagnostic-session/README.md) and [external archives](packaging/universal/REPLAY.md).
+
+Pinned third-party source archives and their original notices are kept intact, including any upstream tests they contain. See [release source materials](docs/legal/RELEASE-MATERIALS.md).
+
+</details>
+
 ### Optional RAPL helper
+
+Enable CPU package power readings and, where supported, physical core power readings.
+
+<details>
+<summary>Setup instructions and compatibility</summary>
 
 On Ubuntu, you can build an installable package from the Release build. It includes the monitor, the RAPL helper, systemd units, and a PolicyKit action.
 
@@ -68,7 +172,14 @@ DESTDIR="$stage" cmake --install build/release --prefix /usr --component rapl-he
 
 These commands create a staging directory without starting systemd. Socket activation requires an administrator to select a UID and enable the socket separately.
 
+</details>
+
 ### Optional ATA SMART helper
+
+Read temperatures, lifetime I/O totals, and supported SMART counters from SATA drives.
+
+<details>
+<summary>Setup instructions and compatibility</summary>
 
 The helper reads temperature, ATA Device Statistics, and raw SMART counters from confirmed SATA models. It updates temperature every 10 seconds and accumulated totals once a minute. When direct temperature measurement is unavailable, the application shows the last available UDisks2 snapshot. The application connects to the helper through a system socket that is accessible to one administrator-selected UID.
 
@@ -97,7 +208,14 @@ sudo systemctl enable --now lhm-ata-smart.socket
 
 After changing `SocketUser`, run `sudo systemctl restart lhm-ata-smart.socket`. To disable polling, run `sudo systemctl disable --now lhm-ata-smart.socket`. If systemd limits repeated activations, use `sudo systemctl restart lhm-ata-smart.socket` to restore the socket.
 
+</details>
+
 ### UMC timings snapshot at boot
+
+Capture a memory timings snapshot at boot on the tested Ryzen 9 5950X and B550 configuration.
+
+<details>
+<summary>Setup instructions and compatibility</summary>
 
 The optional `lhm-umc-snapshot.service` is intended for the tested profile with a Ryzen 9 5950X, a B550 AORUS PRO V2 with F18 firmware, DDR4-3600, and the Ubuntu `7.0.0-43.43-generic` kernel. It runs the validated collector once per boot before the display manager starts. The collector loads the probe for the duration of the read, unloads it, and publishes `/run/lhm-umc/timings-v3` with the boot ID. The GUI retrieves the snapshot through the system RAPL helper using the user's UID. If the window was already open when the service was installed, reopen it.
 
@@ -124,7 +242,14 @@ journalctl -b -u lhm-umc-snapshot.service
 
 The service skips other kernels and checks the exact hardware profile before reading. The probe is an unsigned, out-of-tree module. Loading it may set kernel taint flags until reboot. To stop collection and remove the current boot's snapshot, run `sudo systemctl disable --now lhm-umc-snapshot.service`.
 
+</details>
+
 ### Core VID and effective VID
+
+Enable periodic core VID and effective VID snapshots on the tested Ryzen 9 5950X and B550 configuration.
+
+<details>
+<summary>Setup instructions and compatibility</summary>
 
 The `lhm-cpu-vid.service` is intended for the Ryzen 9 5950X, B550 AORUS PRO V2, and F18 firmware on `7.0.0-43-generic`. It publishes a snapshot once a second. For core VID, the collector reads `0xC0010293` from the first SMT thread. A separate module reads effective VID from `0x5A050` through `amd_smn_read`. The GUI reads the snapshot at `/run/lhm-cpu-vid/frame.json`.
 
@@ -145,7 +270,14 @@ sudo systemctl enable --now lhm-cpu-vid.service
 
 To stop polling, run `sudo systemctl disable --now lhm-cpu-vid.service`. A disabled service produces no snapshot, even if the module is loaded.
 
+</details>
+
 ### CPU base clock (BCLK)
+
+Update the collector that provides CPU base clock readings on the tested Ryzen 9 5950X and B550 configuration.
+
+<details>
+<summary>Setup instructions and compatibility</summary>
 
 On the tested system, `lhm-rsmu.service` reads four FCH registers at the start of a session and after resuming from sleep. The BCLK row uses the configured reference frequency for `RefClk Mode=0`. Snapshots without FCH data display a dash for BCLK. FCLK and UCLK come from the PM Table in MHz.
 
@@ -162,64 +294,7 @@ sudo systemctl restart lhm-rsmu.service
 
 The unit grants the collector read access to `/dev/mem`, and the helper maps one FCH page in read-only mode. The application obtains the register values from the existing service snapshot.
 
-## Public source tree
-
-Version 0.2.0-1 includes the application, system and diagnostic helpers, module sources, DKMS, patches, build recipes, and third-party notices. Internal regression tests, QtTest, fixtures, test data generators, reference data, research scripts, and reports are kept outside the public tree. The application can be built without them. The **CPU self-test**, diagnostic recording, and opening external archives remain available in the application. See [recording and CPU self-test](docs/diagnostics/diagnostic-session/README.md) and [external archives](packaging/universal/REPLAY.md).
-
-Pinned third-party source archives and their original notices are kept intact, including any upstream tests they contain. See [release source materials](docs/legal/RELEASE-MATERIALS.md).
-
-## Compact sensor table
-
-On the tested system, the table uses the system font at 9 pt by default, with 18 logical pixel rows and 23 logical pixel headers. Heights are derived from font metrics and grow with the font size. Qt handles scaling to physical pixels. OpenType `tnum` is enabled when the font supports tabular figures. The item delegate caches nine compact type indicators. Cells are drawn without individual widgets.
-
-Numbers are right-aligned and names are left-aligned. All five columns can be resized independently in each panel. The name column initially adapts to the window width. After manual resizing, widths are saved and changes in readings do not widen the columns. Truncated text displays an ellipsis, and the full text is available in a tooltip.
-
-Reading states have distinct text styles. Fresh readings use regular text. Stale readings use `[~]` and italics. Unavailable readings show `—`. Errors show `! Error` in bold. A measured `0 RPM` remains zero. Selection uses the Qt palette. Hover updates only the previously and currently hovered rows and resets on scrolling or expansion.
-
-## Window layout
-
-The toolbar buttons `1 | 2 | 3` immediately change the number of visible tables. Dividers are draggable, and visible panels stay open. The panels share the width equally the first time a layout is selected. When switching 2→1→2 or 3→1→3, the previous sizes for that layout are restored and QSplitter scales them to the available space. Clicking the active layout button leaves its sizes as set.
-
-The three QTreeView instances are created once. Each panel has its own projection of a shared SensorTreeModel. Hidden panels retain their headers and column widths. If a panel is too narrow, its table scrolls horizontally so the remaining columns are accessible. The window can stay narrower than the combined width of all columns.
-
-Panels are filled from left to right in source order. Continuation headers repeat the group hierarchy, and each sensor occupies one row. Clicking any instance of a group header controls that group's expansion in every panel. If the list exceeds the window height, the last panel scrolls through the remaining rows.
-
-## Application settings
-
-Choose the interface language on the first settings tab. English is the default. Available languages are English, Русский, Deutsch, Français, Español, 简体中文, and العربية. Confirm the selection to apply it while the window is open and keep it across restarts. Arabic enables a right-to-left layout, and the other languages use left-to-right layout. Number formatting follows the system locale independently of the interface language. JSON formatting and CLI arguments remain language-independent. The catalogs cover the interface and command-line messages. Editable catalogs live in `translations/`. The `update_translations` target refreshes the list of strings, and the build embeds the compiled catalogs.
-
-The toolbar gear opens the **General**, **Monitoring**, and **Interface** tabs. **Apply** saves all pending changes and leaves the dialog open. **OK** also closes the dialog. **Cancel** discards edits made since the last confirmation. The defaults button loads factory settings into the draft for the entire application, including the default set of up to ten built-in monitoring tiles and their visualizations. Confirming that reset with **Apply** or **OK** also resets tile sizes, colors, scales, charts, thresholds, table and window layout, statistics, and history. Saved user verifications and previously exported files are preserved. Before confirmation, **Cancel** dismisses the reset. If initial discovery is still running, default tiles are selected once discovery finishes.
-
-Panel count, density, font size, alternating rows, highlighting, and icons update immediately. The main polling interval defaults to 2000 ms. Changing it takes effect after **Apply** or **OK** for libsensors, NVML, system telemetry, disk and network activity, and SMU in normal operation. RAPL, VID, and SMART keep their own intervals. Tile values and new history entries follow the underlying source. Smooth animations and the chart's moving time axis run independently of sensor polling. Slow sources use a 10-second interval. The statistics reset button on the **Monitoring** tab clears the minimum, maximum, and average immediately while preserving current readings and pending settings. Confirmed settings and the `1 | 2 | 3` selection are saved through QSettings in `$XDG_CONFIG_HOME/GarantDevLab/LinuxHardwareMonitor.ini`. `$XDG_CONFIG_HOME` defaults to `~/.config`.
-
-Closing the application saves the window size, maximized state, proportions for the two- and three-panel layouts, manually adjusted columns, and collapsed groups identified by stable keys. On Wayland, the compositor controls window placement. To start minimized, use the settings option or pass `--start-minimized` to the executable.
-
-The startup toggle manages `io.garantdevlab.LinuxHardwareMonitor.desktop` in the user's `$XDG_CONFIG_HOME/autostart` directory. The entry launches the current executable. If you move the build, confirm the startup setting again to update the path.
-
-## Project structure and behavior
-
-- `src/main.cpp` creates QApplication and reports unexpected startup failures.
-- `src/app/` manages the window lifecycle, the event loop, and standard Qt logging to stderr.
-- `src/core/` defines reading types and typed application configuration.
-- `src/sensors/` contains the source interface, the background polling manager, and the libsensors backend.
-- `src/models/` contains the source SensorTreeModel and the SensorPanelModel projections.
-- `src/ui/` contains the window, SensorPanelLayout, the shared SensorTreeView, layout metrics, and SensorItemDelegate.
-
-`SensorId` stores the source, component, channel, and quantity. LibSensorsSource derives its key from the local hardware topology and the original feature name. Hardware changes may require remapping.
-
-Physical groups follow the local hardware topology and use available device metadata for their titles. Group and subgroup expansion states persist across launches. Tooltips retain the original channel names.
-
-`SensorReading` uses `std::optional<double>` and preserves measured zeros. The acquisition timestamp is stored separately from UI updates. Reading states are Fresh, Stale, Unavailable, and Error. Metadata retains the name, component, source, original designation, and both the original and normalized units. A reading becomes stale after three of its source's active polling intervals. Session statistics are held in memory and include new, finite Fresh readings.
-
-The manager calls `discover()` and `read()` in a worker thread dedicated to each source. In normal operation, libsensors is registered. SMART utilities and the NVML and libudev libraries are not build dependencies.
-
-The application reads sensor values as a regular user and provides no hardware controls. Root privileges are unnecessary for running the application.
-
-### Default monitoring tiles for new profiles
-
-A new profile gets up to ten standard tiles once, after initial discovery and the first source readings. The default selection covers CPU temperature and utilization, a core-clock overview heat map, RAM, system drive temperature and I/O, temperature for an already active GPU, and receive and transmit rates for the primary network interface. If those readings are unavailable, the application may substitute available RAM, system drive utilization, or utilization for an already active GPU. The resulting layout may contain fewer than ten tiles. Fresh zero readings are valid. When the physical root drive or primary network interface cannot be identified unambiguously, the corresponding readings are skipped. The selection process uses no additional sources, Polkit prompts, or GPU wake-ups.
-
-The selected readings and visualizations are saved with a flag marking setup complete. Existing profiles are left as configured, including intentionally empty profiles. Clearing the layout or changing the interface language does not restore the initial tiles. An open settings dialog defers automatic selection. Applying its current list, even an empty one, confirms the user's layout. Canceling lets initial selection finish. The chosen startup page remains as configured.
+</details>
 
 ## Licensing
 
