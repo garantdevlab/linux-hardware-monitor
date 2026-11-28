@@ -1,0 +1,24 @@
+[Unit]
+Description=Linux Hardware Monitor experimental Pinnacle Ridge UMC timing snapshot
+After=systemd-journald.service systemd-modules-load.service systemd-udev-trigger.service
+Before=display-manager.service lhm-pinnacle-power.service
+ConditionPathExists=/usr/libexec/linux-hw-monitor/pinnacle-diagnostics/modules/%v/lhm_umc_pinnacle_probe.ko
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/usr/bin/grep -Fxq "ASUSTeK COMPUTER INC." /sys/class/dmi/id/board_vendor
+ExecCondition=/usr/bin/grep -Fxq "ROG STRIX B350-F GAMING" /sys/class/dmi/id/board_name
+ExecCondition=/usr/bin/grep -Fxq 6203 /sys/class/dmi/id/bios_version
+ExecCondition=/usr/bin/grep -Fxq -e "Ubuntu 7.0.0-43.43-generic 7.0.14" -e "Ubuntu 7.0.0-44.44-generic 7.0.14" /proc/version_signature
+ExecStart=/usr/libexec/linux-hw-monitor/lhm-hardware-diagnostics --privileged --boot-pinnacle-umc
+CapabilityBoundingSet=CAP_SYS_MODULE CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=full
+PrivateDevices=yes
+PrivateTmp=yes
+TimeoutStartSec=30s
+
+[Install]
+WantedBy=multi-user.target

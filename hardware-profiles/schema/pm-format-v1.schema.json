@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LHM AMD PM Table format v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "format_revision", "key", "length", "fields"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "format_revision": { "const": 1 },
+    "key": {
+      "type": "object", "additionalProperties": false,
+      "required": ["family", "model", "abi", "pm_id"],
+      "properties": {
+        "family": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "model": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "abi": { "enum": ["vermeer_pm_bytes", "hwinfo_snapshot"] },
+        "pm_id": { "type": "string", "pattern": "^0x[0-9a-fA-F]{8}$" }
+      }
+    },
+    "length": {
+      "type": "object", "additionalProperties": false,
+      "required": ["minimum_bytes", "exact_bytes"],
+      "description": "If known, exact_bytes equals minimum_bytes. Null leaves the exact payload length unknown.",
+      "properties": {
+        "minimum_bytes": { "type": "integer", "minimum": 4, "maximum": 1048576 },
+        "exact_bytes": { "type": ["integer", "null"], "minimum": 4, "maximum": 1048576 }
+      }
+    },
+    "fields": {
+      "type": "object", "minProperties": 1, "maxProperties": 256,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+      "additionalProperties": { "$ref": "#/$defs/field" }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["offset_bytes", "encoding", "unit", "qualification"],
+      "dependentRequired": { "min_inclusive": ["min"] },
+      "description": "Bounds apply to raw finite values before scaling. All elements must fit within minimum_bytes.",
+      "properties": {
+        "offset_bytes": { "type": "integer", "minimum": 0, "multipleOf": 4 },
+        "encoding": { "const": "float32_le" },
+        "unit": { "enum": ["watts", "amperes", "volts", "celsius", "megahertz", "percent", "gigabytes_per_second", "count"] },
+        "qualification": { "enum": ["confirmed", "plausible", "hypothesis", "unpopulated"] },
+        "count": { "type": "integer", "minimum": 1, "maximum": 256, "default": 1 },
+        "stride_bytes": { "type": "integer", "minimum": 4, "multipleOf": 4, "default": 4 },
+        "scale": { "type": "number", "exclusiveMinimum": 0, "default": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "min_inclusive": { "type": "boolean", "default": true },
+        "reject_subnormal": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}

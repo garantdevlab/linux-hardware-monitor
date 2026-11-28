@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "profile_id": "amd-renoir-radeon-1636",
+  "type": "gpu",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "pci": {
+        "vendor": "0x1002",
+        "device": "0x1636",
+        "subsystem_vendor": "0x1043",
+        "subsystem_device": "0x112c",
+        "revision": "0xc6",
+        "driver": "amdgpu"
+      }
+    }
+  },
+  "routes": [
+    {
+      "transport": "linux_hwmon",
+      "decoder": "linux_hwmon_v1",
+      "abi_version": 1
+    }
+  ],
+  "sensors": [
+    {
+      "id": "gpu_temperature",
+      "transport": "linux_hwmon",
+      "qualification": "standard",
+      "unit": "celsius",
+      "scope": "device"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-EXPERIMENTAL-MODE-AND-HARDWARE-PROFILES.md"
+    }
+  ]
+}

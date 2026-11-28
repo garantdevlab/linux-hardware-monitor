@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+                               "http://www.freedesktop.org/standards/Polkit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="io.garantdevlab.LinuxHardwareMonitor.diagnostics">
+    <description>Collect hardware diagnostics</description>
+    <description xml:lang="ru">Сбор аппаратной диагностики</description>
+    <description xml:lang="de">Hardwarediagnose erfassen</description>
+    <message>Administrator authentication is required for protected hardware reads or changes to the continuous telemetry service.</message>
+    <message xml:lang="ru">Для чтения защищённых аппаратных данных или изменения состояния службы постоянной телеметрии требуется подтверждение администратора.</message>
+    <message xml:lang="de">Für geschützte Hardwaremessungen oder Änderungen am kontinuierlichen Telemetriedienst ist eine Administrator-Authentifizierung erforderlich.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/linux-hw-monitor/lhm-hardware-diagnostics</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--privileged</annotate>
+  </action>
+</policyconfig>

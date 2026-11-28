@@ -1,0 +1,27 @@
+[Unit]
+Description=Linux Hardware Monitor experimental ASUS B350-F hwmon
+After=systemd-modules-load.service
+Before=display-manager.service
+ConditionPathExists=/usr/libexec/linux-hw-monitor/b350f-hwmon/%v/lhm_it8665_wmi.ko
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/usr/bin/grep -Fxq "ASUSTeK COMPUTER INC." /sys/class/dmi/id/board_vendor
+ExecCondition=/usr/bin/grep -Fxq "ROG STRIX B350-F GAMING" /sys/class/dmi/id/board_name
+ExecCondition=/usr/bin/grep -Fxq 6203 /sys/class/dmi/id/bios_version
+ExecCondition=/usr/bin/grep -Fxq -e "Ubuntu 7.0.0-43.43-generic 7.0.14" -e "Ubuntu 7.0.0-44.44-generic 7.0.14" /proc/version_signature
+ExecStart=/usr/libexec/linux-hw-monitor/lhm-b350f-hwmon start
+ExecStopPost=/usr/libexec/linux-hw-monitor/lhm-b350f-hwmon stop
+RuntimeDirectory=lhm-b350f-hwmon
+CapabilityBoundingSet=CAP_SYS_MODULE
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+PrivateTmp=yes
+TimeoutStartSec=15s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target

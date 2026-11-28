@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "profile_id": "vermeer-ddr4-umc-snapshot",
+  "type": "memory",
+  "qualification_version": 1,
+  "match": {
+    "required": {}
+  },
+  "routes": [],
+  "sensors": [],
+  "evidence": [
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/STAGE-5.7-AMD-UMC-DDR4-IPC-INTEGRATION.md"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "profile_id": "asus-g713ic-329-renoir",
+  "type": "assembly",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "bios_version": "G713IC.329",
+      "smc_version": "0x00374b00",
+      "root_pci": {
+        "vendor": "0x1022",
+        "device": "0x1630",
+        "class": "0x060000"
+      }
+    }
+  },
+  "routes": [
+    {
+      "transport": "rapl_ipc",
+      "decoder": "rapl_ipc_v1",
+      "abi_version": 1
+    },
+    {
+      "transport": "powercap",
+      "decoder": "linux_powercap_v1",
+      "abi_version": 1
+    },
+    {
+      "transport": "perf",
+      "decoder": "linux_perf_rapl_v1",
+      "abi_version": 1
+    },
+    {
+      "transport": "amdgpu_metrics",
+      "decoder": "amdgpu_gpu_metrics_v2_2",
+      "abi_version": 2
+    }
+  ],
+  "sensors": [
+    {
+      "id": "rapl_power",
+      "transport": "rapl_ipc",
+      "qualification": "standard",
+      "unit": "watts",
+      "scope": "package"
+    },
+    {
+      "id": "current_uclk",
+      "transport": "amdgpu_metrics",
+      "qualification": "experimental_approved",
+      "unit": "megahertz",
+      "scope": "device",
+      "semantic_qualification": "unconfirmed"
+    },
+    {
+      "id": "average_cpu_power",
+      "transport": "amdgpu_metrics",
+      "qualification": "experimental_approved",
+      "unit": "watts",
+      "scope": "package"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "static_analysis",
+      "reference": "docs/reports/CPU-TELEMETRY-05D-RENOIR-HWINFO-BIOS-STATIC-AUDIT.md"
+    },
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-EXPERIMENTAL-MODE-AND-HARDWARE-PROFILES.md"
+    },
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-4-B-RENOIR-UCLK-VDD-HARDWARE-CHECK.md"
+    }
+  ],
+  "components": [
+    "amd-renoir-17h-60h",
+    "asus-g713ic-329",
+    "amd-renoir-radeon-1636"
+  ],
+  "research": {
+    "status": "blocked",
+    "reason": "NO_SAFE_ROUTE",
+    "candidate_pm_id": "0x00370005",
+    "observed_pm_id": null,
+    "confirmed_payload_bytes": null,
+    "offline_decoder": {
+      "id": "renoir_pm_00370005",
+      "status": "offline_only",
+      "minimum_snapshot_bytes": 2212
+    },
+    "risks": [
+      "queue_5_6_11_argument_overlap",
+      "cancellation_after_timeout_unverified"
+    ],
+    "field_ids": [
+      "stapm_limit",
+      "stapm",
+      "ppt_fast_limit",
+      "ppt_fast",
+      "ppt_slow_limit",
+      "ppt_slow",
+      "cpu_ppt_percent_denominator",
+      "tdc_limit",
+      "tdc",
+      "edc_limit",
+      "edc",
+      "thermal_limit",
+      "temperature_cpu_core_max",
+      "temperature_gfx_max",
+      "temperature_soc_max",
+      "temperature_skin",
+      "svi2_core_power",
+      "svi2_soc_power",
+      "cpu_ppt",
+      "svi2_core_voltage",
+      "svi2_core_current",
+      "svi2_soc_voltage",
+      "svi2_soc_current",
+      "core_temperature_single_ccd",
+      "fclk",
+      "uclk",
+      "cldo_vddp"
+    ]
+  }
+}

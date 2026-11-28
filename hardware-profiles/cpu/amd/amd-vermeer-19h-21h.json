@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "profile_id": "amd-vermeer-19h-21h",
+  "type": "cpu",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "cpu_vendor": "amd",
+      "cpu_family": 25,
+      "cpu_model": 33,
+      "cpu_stepping": 0
+    }
+  },
+  "routes": [],
+  "sensors": [],
+  "evidence": [
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-EXPERIMENTAL-MODE-AND-HARDWARE-PROFILES.md"
+    }
+  ]
+}

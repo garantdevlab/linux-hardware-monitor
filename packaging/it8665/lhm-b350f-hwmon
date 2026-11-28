@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+module=lhm_it8665_wmi
+owner=/run/lhm-b350f-hwmon/loaded-by-service
+guid=466747A0-70EC-11DE-8A39-0800200C9A66
+
+case "$1" in
+    start)
+        if [ ! -d "/sys/module/$module" ]; then
+            /usr/sbin/modprobe wmi
+            /usr/sbin/insmod "/usr/libexec/linux-hw-monitor/b350f-hwmon/$(uname -r)/$module.ko"
+            touch "$owner"
+        fi
+        if [ ! -d "/sys/bus/wmi/drivers/$module/$guid/hwmon" ]; then
+            echo 'LHM: the ASUSHW driver did not publish IT8665E hwmon. See the kernel journal.' >&2
+            exit 1
+        fi
+        ;;
+    stop)
+        if [ -f "$owner" ] && [ -d "/sys/module/$module" ]; then
+            /usr/sbin/rmmod "$module"
+        fi
+        ;;
+    *) exit 2 ;;
+esac

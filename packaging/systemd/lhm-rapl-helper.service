@@ -1,0 +1,43 @@
+[Unit]
+Description=Linux Hardware Monitor CPU RAPL Power helper
+BindsTo=lhm-rapl-helper.socket
+After=lhm-rapl-helper.socket
+ConditionPathExists=/etc/systemd/system/lhm-rapl-helper.service.d/10-authorized-uid.conf
+RefuseManualStart=yes
+StartLimitIntervalSec=30s
+StartLimitBurst=3
+
+[Service]
+Type=exec
+# UID 0 is rejected by the helper. The administrator supplies a non-root UID.
+ExecStart=/usr/libexec/linux-hw-monitor/lhm-rapl-helper --system --allow-uid 0
+User=lhm-rapl-helper
+DynamicUser=yes
+PrivateUsers=no
+CapabilityBoundingSet=CAP_PERFMON
+AmbientCapabilities=CAP_PERFMON
+NoNewPrivileges=yes
+
+PrivateNetwork=yes
+RestrictAddressFamilies=none
+SystemCallArchitectures=native
+RestrictNamespaces=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ReadOnlyPaths=/run
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+MemoryPressureWatch=no
+RestrictSUIDSGID=yes
+LimitCORE=0
+
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=15s
+TimeoutStopSec=3s
+RuntimeMaxSec=2min
+KillMode=control-group
+Restart=no

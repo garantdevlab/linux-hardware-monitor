@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "destination_base": "usr/share/doc/garantdevlab-linux-hw-monitor",
+  "policy": "Explicit per-file allowlist only. Destinations are relative to destination_base. No directory recursion or glob expansion. Includes MIT for LHM-owned code, separate CC BY 4.0 resource notice and unchanged third-party notices. Inclusion does not approve publication or clear unresolved provenance.",
+  "files": [
+    {
+      "source": "LICENSE",
+      "destination": "LICENSE"
+    },
+    {
+      "source": "docs/legal/COMPONENTS.json",
+      "destination": "legal/COMPONENTS.json"
+    },
+    {
+      "source": "docs/legal/NOTICES.md",
+      "destination": "legal/NOTICES.md"
+    },
+    {
+      "source": "docs/legal/QT-TRANSLATIONS-NOTICE.md",
+      "destination": "legal/QT-TRANSLATIONS-NOTICE.md"
+    },
+    {
+      "source": "docs/legal/PM-REFERENCE-NOTICES.md",
+      "destination": "legal/PM-REFERENCE-NOTICES.md"
+    },
+    {
+      "source": "docs/legal/RESOURCES-NOTICE.md",
+      "destination": "legal/RESOURCES-NOTICE.md"
+    },
+    {
+      "source": "docs/legal/RESOURCES.json",
+      "destination": "legal/RESOURCES.json"
+    },
+    {
+      "source": "docs/legal/RELEASE-MATERIALS.md",
+      "destination": "legal/RELEASE-MATERIALS.md"
+    },
+    {
+      "source": "docs/legal/nvidia/NVML-13.2.82-NOTICE.txt",
+      "destination": "legal/nvidia/NVML-13.2.82-NOTICE.txt"
+    },
+    {
+      "source": "docs/legal/nvidia/NVIDIA-NVAPI-HEADERS-MIT.txt",
+      "destination": "legal/nvidia/NVIDIA-NVAPI-HEADERS-MIT.txt"
+    },
+    {
+      "source": "docs/legal/nvidia/LACT-v0.10.1-MIT.txt",
+      "destination": "legal/nvidia/LACT-v0.10.1-MIT.txt"
+    },
+    {
+      "source": "docs/legal/nvidia/PYNVRAW-REFERENCE-MIT.txt",
+      "destination": "legal/nvidia/PYNVRAW-REFERENCE-MIT.txt"
+    },
+    {
+      "source": "docs/legal/components/licenses/GPL-2.0-only.txt",
+      "destination": "legal/components/licenses/GPL-2.0-only.txt"
+    },
+    {
+      "source": "docs/legal/components/licenses/GPL-3.0-only.txt",
+      "destination": "legal/components/licenses/GPL-3.0-only.txt"
+    },
+    {
+      "source": "docs/legal/components/licenses/LGPL-2.1-only.txt",
+      "destination": "legal/components/licenses/LGPL-2.1-only.txt"
+    },
+    {
+      "source": "docs/legal/components/licenses/LGPL-3.0-only.txt",
+      "destination": "legal/components/licenses/LGPL-3.0-only.txt"
+    },
+    {
+      "source": "docs/legal/components/licenses/Apache-2.0.txt",
+      "destination": "legal/components/licenses/Apache-2.0.txt"
+    },
+    {
+      "source": "docs/legal/components/licenses/Qt-GPL-exception-1.0.txt",
+      "destination": "legal/components/licenses/Qt-GPL-exception-1.0.txt"
+    },
+    {
+      "source": "docs/legal/components/qttranslations/LICENSES/BSD-3-Clause.txt",
+      "destination": "legal/components/qttranslations/LICENSES/BSD-3-Clause.txt"
+    },
+    {
+      "source": "docs/legal/components/kernel/AMDGPU-NOTICES.txt",
+      "destination": "legal/components/kernel/AMDGPU-NOTICES.txt"
+    },
+    {
+      "source": "docs/legal/components/kernel/COPYING",
+      "destination": "legal/components/kernel/COPYING"
+    },
+    {
+      "source": "docs/legal/components/kernel/LICENSES/preferred/MIT",
+      "destination": "legal/components/kernel/LICENSES/preferred/MIT"
+    },
+    {
+      "source": "docs/legal/components/kernel/LICENSES/exceptions/Linux-syscall-note",
+      "destination": "legal/components/kernel/LICENSES/exceptions/Linux-syscall-note"
+    },
+    {
+      "source": "docs/legal/components/sign-file/NOTICE.txt",
+      "destination": "legal/components/sign-file/NOTICE.txt"
+    },
+    {
+      "source": "docs/legal/components/ryzen_smu/COPYING.upstream",
+      "destination": "legal/components/ryzen_smu/COPYING.upstream"
+    },
+    {
+      "source": "docs/legal/components/khronos/GLES2-MIT-NOTICE.txt",
+      "destination": "legal/components/khronos/GLES2-MIT-NOTICE.txt"
+    },
+    {
+      "source": "docs/legal/components/khronos/KHRPLATFORM-NOTICE.txt",
+      "destination": "legal/components/khronos/KHRPLATFORM-NOTICE.txt"
+    },
+    {
+      "source": "docs/legal/pm/upstream/RyzenAdj/LICENSE",
+      "destination": "legal/pm/upstream/RyzenAdj/LICENSE"
+    },
+    {
+      "source": "docs/legal/pm/upstream/RyzenAdj/api.c.notice.txt",
+      "destination": "legal/pm/upstream/RyzenAdj/api.c.notice.txt"
+    },
+    {
+      "source": "docs/legal/pm/upstream/RyzenAdj/main.c.notice.txt",
+      "destination": "legal/pm/upstream/RyzenAdj/main.c.notice.txt"
+    },
+    {
+      "source": "docs/legal/pm/upstream/RyzenAdj/ryzenadj.h.notice.txt",
+      "destination": "legal/pm/upstream/RyzenAdj/ryzenadj.h.notice.txt"
+    },
+    {
+      "source": "docs/legal/pm/upstream/ryzen_monitor/LICENSE",
+      "destination": "legal/pm/upstream/ryzen_monitor/LICENSE"
+    },
+    {
+      "source": "docs/legal/pm/upstream/ryzen_monitor/pm_tables.c.notice.txt",
+      "destination": "legal/pm/upstream/ryzen_monitor/pm_tables.c.notice.txt"
+    },
+    {
+      "source": "docs/legal/pm/upstream/ryzen_monitor/ryzen_monitor.c.notice.txt",
+      "destination": "legal/pm/upstream/ryzen_monitor/ryzen_monitor.c.notice.txt"
+    },
+    {
+      "source": "docs/legal/components/system-notices/qt6-base-dev.copyright",
+      "destination": "legal/components/system-notices/qt6-base-dev.copyright"
+    },
+    {
+      "source": "docs/legal/components/system-notices/libqt6svg6.copyright",
+      "destination": "legal/components/system-notices/libqt6svg6.copyright"
+    },
+    {
+      "source": "docs/legal/components/system-notices/qt6-l10n-tools.copyright",
+      "destination": "legal/components/system-notices/qt6-l10n-tools.copyright"
+    },
+    {
+      "source": "docs/legal/components/system-notices/libsensors5.copyright",
+      "destination": "legal/components/system-notices/libsensors5.copyright"
+    },
+    {
+      "source": "docs/legal/components/system-notices/libssl3t64.copyright",
+      "destination": "legal/components/system-notices/libssl3t64.copyright"
+    },
+    {
+      "source": "docs/legal/components/system-notices/libegl-dev.copyright",
+      "destination": "legal/components/system-notices/libegl-dev.copyright"
+    },
+    {
+      "source": "docs/legal/components/system-notices/libstdc++6.copyright",
+      "destination": "legal/components/system-notices/libstdc++6.copyright"
+    },
+    {
+      "source": "docs/legal/components/system-notices/libc6.copyright",
+      "destination": "legal/components/system-notices/libc6.copyright"
+    },
+    {
+      "source": "packaging/debian/copyright",
+      "destination": "copyright"
+    }
+  ]
+}

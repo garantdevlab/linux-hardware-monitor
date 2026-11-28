@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux Hardware Monitor hardware profile version 1",
+  "description": "Structural checks. The application validator checks route grants, cross-references, identity collisions and qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile_id", "schema_version", "type", "qualification_version", "evidence"],
+  "properties": {
+    "profile_id": { "$ref": "#/$defs/profileId" },
+    "schema_version": { "const": 1 },
+    "type": { "enum": ["cpu", "motherboard", "gpu", "memory", "assembly", "interface_research"] },
+    "qualification_version": { "const": 1 },
+    "match": {
+      "type": "object",
+      "required": ["required"],
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "$ref": "#/$defs/criteria",
+          "not": { "anyOf": [{ "required": ["pmfw_version"] }, { "required": ["vbios_version"] }] }
+        },
+        "optional": { "$ref": "#/$defs/criteria" }
+      }
+    },
+    "components": { "type": "array", "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/$defs/profileId" } },
+    "routes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/route" } },
+    "sensors": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sensor" } },
+    "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } },
+    "payload": { "$ref": "#/$defs/payload" },
+    "research": {}
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "interface_research" } } },
+      "then": {
+        "required": ["research"],
+        "properties": {
+          "research": { "$ref": "#/$defs/interfaceResearch" },
+          "match": false,
+          "routes": false,
+          "sensors": false,
+          "payload": false
+        }
+      },
+      "else": {
+        "required": ["match"],
+        "properties": { "research": { "$ref": "#/$defs/research" } }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "assembly" } } },
+      "else": { "not": { "required": ["components"] } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "cpu" } } },
+      "then": { "properties": { "match": { "properties": { "required": { "required": ["cpu_vendor", "cpu_family", "cpu_model"] } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "motherboard" } } },
+      "then": { "properties": { "match": { "properties": { "required": { "required": ["board_vendor", "board_name"] } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "gpu" } } },
+      "then": { "properties": { "match": { "properties": { "required": { "required": ["pci"] } } } } }
+    }
+  ],
+  "$defs": {
+    "profileId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,127}$" },
+    "fieldId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_/.-]{0,127}$" },
+    "matchText": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+    "byte": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "hex8": { "type": "string", "pattern": "^0x[0-9a-fA-F]{8}$" },
+    "pciId": { "type": "string", "pattern": "^0x[0-9a-fA-F]{4}$" },
+    "pci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vendor", "device"],
+      "properties": {
+        "vendor": { "$ref": "#/$defs/pciId" },
+        "device": { "$ref": "#/$defs/pciId" },
+        "subsystem_vendor": { "$ref": "#/$defs/pciId" },
+        "subsystem_device": { "$ref": "#/$defs/pciId" },
+        "revision": { "type": "string", "pattern": "^0x[0-9a-fA-F]{2}$" },
+        "class": { "type": "string", "pattern": "^0x[0-9a-fA-F]{6}$" },
+        "driver": { "$ref": "#/$defs/profileId" }
+      }
+    },
+    "criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu_vendor": { "enum": ["amd", "intel", "hygon"] },
+        "cpu_family": { "$ref": "#/$defs/byte" },
+        "cpu_model": { "$ref": "#/$defs/byte" },
+        "cpu_stepping": { "$ref": "#/$defs/byte" },
+        "board_vendor": { "$ref": "#/$defs/matchText" },
+        "board_name": { "$ref": "#/$defs/matchText" },
+        "bios_version": { "$ref": "#/$defs/matchText" },
+        "smc_version": { "$ref": "#/$defs/hex8" },
+        "driver_version": { "$ref": "#/$defs/matchText" },
+        "vbios_version": { "$ref": "#/$defs/matchText" },
+        "pmfw_version": { "$ref": "#/$defs/matchText" },
+        "architecture": { "$ref": "#/$defs/matchText" },
+        "kernel_release": { "$ref": "#/$defs/matchText" },
+        "product_name": { "$ref": "#/$defs/matchText" },
+        "system_vendor": { "$ref": "#/$defs/matchText" },
+        "pci": { "$ref": "#/$defs/pci" },
+        "root_pci": { "$ref": "#/$defs/pci" }
+      }
+    },
+    "transport": {
+      "enum": ["linux_hwmon", "rapl_ipc", "powercap", "perf", "rsmu_frame", "cpu_vid_cache", "umc_snapshot", "nvml", "nvapi_power_monitor", "amdgpu_metrics"]
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transport", "decoder", "abi_version"],
+      "properties": {
+        "transport": { "$ref": "#/$defs/transport" },
+        "decoder": { "type": "string" },
+        "abi_version": { "type": "integer" }
+      },
+      "oneOf": [
+        { "properties": { "transport": { "const": "linux_hwmon" }, "decoder": { "const": "linux_hwmon_v1" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "rapl_ipc" }, "decoder": { "const": "rapl_ipc_v1" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "powercap" }, "decoder": { "const": "linux_powercap_v1" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "perf" }, "decoder": { "const": "linux_perf_rapl_v1" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "rsmu_frame" }, "decoder": { "const": "vermeer_pm_00380805" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "cpu_vid_cache" }, "decoder": { "const": "vermeer_vid_v1" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "umc_snapshot" }, "decoder": { "const": "vermeer_umc_v3" }, "abi_version": { "const": 3 } } },
+        { "properties": { "transport": { "const": "nvml" }, "decoder": { "const": "nvml_standard_v1" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "nvapi_power_monitor" }, "decoder": { "const": "palit_power_monitor_v1" }, "abi_version": { "const": 1 } } },
+        { "properties": { "transport": { "const": "amdgpu_metrics" }, "decoder": { "const": "amdgpu_gpu_metrics_v2_2" }, "abi_version": { "const": 2 } } }
+      ]
+    },
+    "sensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "transport", "qualification", "unit", "scope"],
+      "properties": {
+        "id": { "enum": ["cpu_temperature", "gpu_temperature", "rapl_power", "rsmu_pm", "cpu_vid", "umc_timings", "nvml_standard", "rail/4", "rail/5", "current_uclk", "average_cpu_power"] },
+        "transport": { "$ref": "#/$defs/transport" },
+        "qualification": { "enum": ["standard", "experimental_approved"] },
+        "unit": { "enum": ["celsius", "watts", "amperes", "volts", "mixed", "cycles", "megahertz"] },
+        "scope": { "enum": ["package", "device", "multiple"] },
+        "semantic_qualification": { "const": "unconfirmed" }
+      },
+      "dependentSchemas": {
+        "semantic_qualification": {
+          "properties": {
+            "transport": { "const": "amdgpu_metrics" },
+            "qualification": { "const": "experimental_approved" }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reference"],
+      "properties": {
+        "kind": { "enum": ["linux_abi", "hardware_comparison", "experimental_protocol", "archived_replay", "static_analysis"] },
+        "reference": { "type": "string", "maxLength": 256, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$" }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pm_id", "format_revision", "payload_bytes"],
+      "properties": {
+        "pm_id": { "const": "0x00380805" },
+        "format_revision": { "const": 1 },
+        "payload_bytes": { "const": 2288 }
+      }
+    },
+    "interfaceResearch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "interface_type"],
+      "properties": {
+        "status": { "const": "research_candidate" },
+        "interface_type": { "enum": ["pmt_sysfs_telemetry", "pmt_sysfs_crashlog", "pmt_sysfs_feature", "tpmi_auxiliary"] },
+        "guid": { "$ref": "#/$defs/hex8" },
+        "feature_id": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "abi_version": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "size_bytes": { "type": "integer", "minimum": 1, "maximum": 4294967295 }
+      }
+    },
+    "research": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "candidate_pm_id", "observed_pm_id", "confirmed_payload_bytes", "risks"],
+      "oneOf": [
+        { "required": ["fields"], "not": { "required": ["field_ids"] } },
+        { "required": ["field_ids", "offline_decoder"], "not": { "required": ["fields"] } }
+      ],
+      "properties": {
+        "status": { "const": "blocked" },
+        "reason": { "const": "NO_SAFE_ROUTE" },
+        "candidate_pm_id": { "$ref": "#/$defs/hex8" },
+        "observed_pm_id": { "type": "null" },
+        "confirmed_payload_bytes": { "type": "null" },
+        "offline_decoder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "status", "minimum_snapshot_bytes"],
+          "properties": {
+            "id": { "const": "renoir_pm_00370005" },
+            "status": { "const": "offline_only" },
+            "minimum_snapshot_bytes": { "const": 2212 }
+          }
+        },
+        "risks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/fieldId" } },
+        "field_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/fieldId" } },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "offset_bytes", "unit"],
+            "properties": {
+              "id": { "$ref": "#/$defs/fieldId" },
+              "offset_bytes": { "type": "integer", "multipleOf": 4, "minimum": 0, "maximum": 65532 },
+              "unit": { "enum": ["watts", "celsius", "amperes", "megahertz", "percent", "volts"] },
+              "count": { "type": "integer", "minimum": 1, "maximum": 256, "default": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

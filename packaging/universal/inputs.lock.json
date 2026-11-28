@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "kernel_source_tar_sha256": "e2d3ecb74dabd037458e173f53a9b2eaced0039f65594c7ed38e60d3e6bab7ab",
+  "inputs": [
+    {
+      "id": "linux-source",
+      "package": "linux-source-7.0.0",
+      "version": "7.0.0-43.43",
+      "architecture": "all",
+      "file": "linux-source-7.0.0_7.0.0-43.43_all.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-source-7.0.0_7.0.0-43.43_all.deb",
+      "sha256": "208b9997b555c9494535edd0dee6f0ee67a7ccddc180fb40c30218f06bd2dc59"
+    },
+    {
+      "id": "headers-43-common",
+      "package": "linux-headers-7.0.0-43",
+      "version": "7.0.0-43.43",
+      "architecture": "all",
+      "file": "linux-headers-7.0.0-43_7.0.0-43.43_all.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-headers-7.0.0-43_7.0.0-43.43_all.deb",
+      "sha256": "d4331dc6efa52279f568f61b2aff7b3bc667e3065e1710e0fbcaf134092babe7"
+    },
+    {
+      "id": "headers-43-generic",
+      "package": "linux-headers-7.0.0-43-generic",
+      "version": "7.0.0-43.43",
+      "architecture": "amd64",
+      "file": "linux-headers-7.0.0-43-generic_7.0.0-43.43_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-headers-7.0.0-43-generic_7.0.0-43.43_amd64.deb",
+      "sha256": "fa80755cb1db418ec540f86f31c3dd9d9ef27ad6145ef89241573d90cd722e47"
+    },
+    {
+      "id": "headers-44-common",
+      "package": "linux-headers-7.0.0-44",
+      "version": "7.0.0-44.44",
+      "architecture": "all",
+      "file": "linux-headers-7.0.0-44_7.0.0-44.44_all.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-headers-7.0.0-44_7.0.0-44.44_all.deb",
+      "sha256": "d5acaf7d2ef996f1b35e762085207eac266ca4fca82f76dd876082353f06f6b2"
+    },
+    {
+      "id": "headers-44-generic",
+      "package": "linux-headers-7.0.0-44-generic",
+      "version": "7.0.0-44.44",
+      "architecture": "amd64",
+      "file": "linux-headers-7.0.0-44-generic_7.0.0-44.44_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-headers-7.0.0-44-generic_7.0.0-44.44_amd64.deb",
+      "sha256": "bff6f14763c5e80d426fe226c3a7aafc94a0e3ef753c5f6a5ab6e37d6a5dc07b"
+    },
+    {
+      "id": "openssl-dev",
+      "package": "libssl-dev",
+      "version": "3.5.5-1ubuntu3.7",
+      "architecture": "amd64",
+      "file": "libssl-dev_3.5.5-1ubuntu3.7_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl-dev_3.5.5-1ubuntu3.7_amd64.deb",
+      "sha256": "d1cf6cafb141490b7020e392964b1f901835d60cb88c3a68ef0f95ef5e930de4"
+    },
+    {
+      "id": "openssl-runtime",
+      "package": "libssl3t64",
+      "version": "3.5.5-1ubuntu3.7",
+      "architecture": "amd64",
+      "file": "libssl3t64_3.5.5-1ubuntu3.7_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl3t64_3.5.5-1ubuntu3.7_amd64.deb",
+      "sha256": "3ff73e121f6cd4f19e80ab4329dfd914108b3936c9db3708200203a9b245b34d"
+    },
+    {
+      "id": "stock-modules-43",
+      "package": "linux-modules-7.0.0-43-generic",
+      "version": "7.0.0-43.43",
+      "architecture": "amd64",
+      "file": "linux-modules-7.0.0-43-generic_7.0.0-43.43_amd64.deb",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-modules-7.0.0-43-generic_7.0.0-43.43_amd64.deb",
+      "sha256": "e10dbe69cf2d9638f83541e429794524e397671cb00e4bf9c7f25aea9c2a0ad8"
+    }
+  ],
+  "kernel_policy": {
+    "7.0.0-43-generic": {
+      "ubuntu_version": "7.0.0-43.43",
+      "prebuilt_modules": [
+        "lhm_it8665_wmi",
+        "lhm_pinnacle_svi2_probe",
+        "lhm_umc_pinnacle_probe",
+        "ryzen_smu",
+        "amdgpu"
+      ],
+      "amdgpu_build": "ubuntu-7.0.0-43.43-amdgpu-renoir-stapm.1"
+    },
+    "7.0.0-44-generic": {
+      "ubuntu_version": "7.0.0-44.44",
+      "prebuilt_modules": [
+        "lhm_it8665_wmi",
+        "lhm_pinnacle_svi2_probe",
+        "lhm_umc_pinnacle_probe",
+        "ryzen_smu"
+      ],
+      "amdgpu_overlay": "not qualified; not shipped for this kernel"
+    }
+  },
+  "included_ryzen_smu": {
+    "upstream_revision": "e12da12c14e24e1eb4a5aef8fc05339fd2744eca",
+    "upstream_url": "https://github.com/leogx9r/ryzen_smu/tree/e12da12c14e24e1eb4a5aef8fc05339fd2744eca",
+    "source": "third_party/ryzen_smu",
+    "patch": "packaging/diagnostics/ryzen-smu-pinnacle-pm-trace.patch",
+    "patch_state": "already applied in included source; do not apply twice"
+  }
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+lhm_ata_postrm "$1"
+lhm_b350f_postrm "$1"
+if [ "$1" = purge ] && [ -x /usr/bin/deb-systemd-helper ]; then
+    deb-systemd-helper purge lhm-renoir-umc-snapshot.service lhm-renoir-cpu-vid.service lhm-renoir-bclk.timer >/dev/null || true
+fi

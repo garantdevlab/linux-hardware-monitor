@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "profile_id": "palit-rtx4080-595.99.02",
+  "type": "gpu",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "pci": {
+        "vendor": "0x10de",
+        "device": "0x2704",
+        "subsystem_vendor": "0x1569",
+        "subsystem_device": "0xf296",
+        "revision": "0xa1"
+      },
+      "architecture": "x86_64",
+      "driver_version": "595.99.02"
+    },
+    "optional": {
+      "vbios_version": "95.03.1e.00.3f"
+    }
+  },
+  "routes": [
+    {
+      "transport": "nvml",
+      "decoder": "nvml_standard_v1",
+      "abi_version": 1
+    },
+    {
+      "transport": "nvapi_power_monitor",
+      "decoder": "palit_power_monitor_v1",
+      "abi_version": 1
+    }
+  ],
+  "sensors": [
+    {
+      "id": "nvml_standard",
+      "transport": "nvml",
+      "qualification": "standard",
+      "unit": "mixed",
+      "scope": "device"
+    },
+    {
+      "id": "rail/4",
+      "transport": "nvapi_power_monitor",
+      "qualification": "experimental_approved",
+      "unit": "amperes",
+      "scope": "device"
+    },
+    {
+      "id": "rail/5",
+      "transport": "nvapi_power_monitor",
+      "qualification": "experimental_approved",
+      "unit": "amperes",
+      "scope": "device"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "linux_abi",
+      "reference": "docs/legal/nvidia/README.md"
+    }
+  ]
+}

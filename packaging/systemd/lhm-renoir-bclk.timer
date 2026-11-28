@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh the Linux Hardware Monitor Renoir bus clock
+ConditionKernelVersion=7.0.0-43-generic
+
+[Timer]
+OnBootSec=1s
+OnUnitInactiveSec=2s
+AccuracySec=100ms
+
+[Install]
+WantedBy=timers.target

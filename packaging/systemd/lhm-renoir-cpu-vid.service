@@ -1,0 +1,30 @@
+[Unit]
+Description=Linux Hardware Monitor Renoir Core VID collector
+Wants=modprobe@msr.service
+After=modprobe@msr.service
+ConditionKernelVersion=7.0.0-43-generic
+
+[Service]
+Type=exec
+ExecCondition=/usr/bin/grep -Fxq "Ubuntu 7.0.0-43.43-generic 7.0.14" /proc/version_signature
+ExecCondition=/usr/bin/grep -Fxq G713IC /sys/class/dmi/id/board_name
+ExecCondition=/usr/bin/grep -Fxq G713IC.329 /sys/class/dmi/id/bios_version
+ExecStart=/usr/bin/python3 -IB /usr/libexec/linux-hw-monitor/vid/collect.py --renoir
+RuntimeDirectory=lhm-cpu-vid
+RuntimeDirectoryMode=0755
+User=root
+CapabilityBoundingSet=CAP_SYS_RAWIO
+DevicePolicy=closed
+DeviceAllow=char-cpu/msr r
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

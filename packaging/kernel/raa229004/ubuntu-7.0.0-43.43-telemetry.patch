@@ -1,0 +1,225 @@
+diff --git a/drivers/hwmon/pmbus/isl68137.c b/drivers/hwmon/pmbus/isl68137.c
+--- a/drivers/hwmon/pmbus/isl68137.c
++++ b/drivers/hwmon/pmbus/isl68137.c
+@@ -14,6 +14,7 @@
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
++#include <linux/property.h>
+ #include <linux/string.h>
+ #include <linux/sysfs.h>
+ 
+@@ -375,8 +376,13 @@
+ 	struct device *dev = &client->dev;
+ 	struct pmbus_driver_info *info;
+ 	struct isl68137_data *data;
++	const struct i2c_device_id *id;
+ 	int i, err;
+ 
++	id = i2c_match_id(raa_dmpvr_id, client);
++	if (!id)
++		return -ENODEV;
++
+ 	data = devm_kzalloc(dev, sizeof(*data), GFP_KERNEL);
+ 	if (!data)
+ 		return -ENOMEM;
+@@ -393,7 +399,7 @@
+ 	memcpy(&data->info, &raa_dmpvr_info, sizeof(data->info));
+ 	info = &data->info;
+ 
+-	switch (i2c_match_id(raa_dmpvr_id, client)->driver_data) {
++	switch (id->driver_data) {
+ 	case raa_dmpvr1_2rail:
+ 		info->pages = 2;
+ 		info->R[PSC_VOLTAGE_IN] = 3;
+@@ -449,6 +455,17 @@
+ 		return -ENODEV;
+ 	}
+ 
++	/*
++	 * An explicitly described client on a bus owned by the OS can opt in.
++	 * This property does not transfer ownership of a firmware-managed bus.
++	 */
++	if (!strcmp(id->name, "raa229004") &&
++	    device_property_read_bool(dev, "renesas,telemetry-only")) {
++		info->func[0] = PMBUS_HAVE_VOUT | PMBUS_VOUT_TELEMETRY_ONLY;
++		info->func[1] = PMBUS_HAVE_VOUT;
++		info->write_word_data = NULL;
++	}
++
+ 	err = isl68137_probe_from_dt(dev, data);
+ 	if (err)
+ 		return err;
+diff --git a/drivers/hwmon/pmbus/pmbus.h b/drivers/hwmon/pmbus/pmbus.h
+--- a/drivers/hwmon/pmbus/pmbus.h
++++ b/drivers/hwmon/pmbus/pmbus.h
+@@ -414,6 +414,8 @@
+ #define PMBUS_HAVE_PWM34	BIT(21)
+ #define PMBUS_HAVE_SAMPLES	BIT(22)
+ 
++/* Profile-wide, opt-in VOUT telemetry, set in func[0]. */
++#define PMBUS_VOUT_TELEMETRY_ONLY BIT(29)
+ #define PMBUS_PHASE_VIRTUAL	BIT(30)	/* Phases on this page are virtual */
+ #define PMBUS_PAGE_VIRTUAL	BIT(31)	/* Page is virtual */
+ 
+diff --git a/drivers/hwmon/pmbus/pmbus_core.c b/drivers/hwmon/pmbus/pmbus_core.c
+--- a/drivers/hwmon/pmbus/pmbus_core.c
++++ b/drivers/hwmon/pmbus/pmbus_core.c
+@@ -209,6 +209,10 @@
+ 	struct pmbus_data *data = i2c_get_clientdata(client);
+ 	int rv;
+ 
++	/* Telemetry can select PAGE only as part of a locked read. */
++	if (data->info->func[0] & PMBUS_VOUT_TELEMETRY_ONLY)
++		return -EOPNOTSUPP;
++
+ 	if (page < 0)
+ 		return 0;
+ 
+@@ -402,10 +406,58 @@
+ }
+ EXPORT_SYMBOL_NS_GPL(pmbus_update_fan, "PMBUS");
+ 
++static int pmbus_read_telemetry_word(struct i2c_client *client, int page, int phase, u8 reg)
++{
++	struct pmbus_data *data = i2c_get_clientdata(client);
++	struct i2c_adapter *adapter = client->adapter;
++	union i2c_smbus_data value;
++	int ret;
++
++	if (page < 0 || page >= data->info->pages || phase != 0xff || reg != PMBUS_READ_VOUT)
++		return -EOPNOTSUPP;
++
++	/* The segment lock serializes Linux peers only. */
++	i2c_lock_bus(adapter, I2C_LOCK_SEGMENT);
++
++	pmbus_wait(client);
++	value.byte = page;
++	ret = __i2c_smbus_xfer(adapter, client->addr, client->flags,
++			      I2C_SMBUS_WRITE, PMBUS_PAGE, I2C_SMBUS_BYTE_DATA, &value);
++	pmbus_update_ts(client, PMBUS_OP_WRITE | PMBUS_OP_PAGE_CHANGE);
++	if (ret < 0)
++		goto unlock;
++
++	pmbus_wait(client);
++	ret = __i2c_smbus_xfer(adapter, client->addr, client->flags,
++			      I2C_SMBUS_READ, PMBUS_PAGE, I2C_SMBUS_BYTE_DATA, &value);
++	pmbus_update_ts(client, 0);
++	if (ret < 0)
++		goto unlock;
++	if (value.byte != page) {
++		ret = -EIO;
++		goto unlock;
++	}
++
++	pmbus_wait(client);
++	ret = __i2c_smbus_xfer(adapter, client->addr, client->flags,
++			      I2C_SMBUS_READ, reg, I2C_SMBUS_WORD_DATA, &value);
++	pmbus_update_ts(client, 0);
++	if (!ret)
++		ret = value.word;
++
++unlock:
++	i2c_unlock_bus(adapter, I2C_LOCK_SEGMENT);
++	return ret;
++}
++
+ int pmbus_read_word_data(struct i2c_client *client, int page, int phase, u8 reg)
+ {
++	struct pmbus_data *data = i2c_get_clientdata(client);
+ 	int rv;
+ 
++	if (data->info->func[0] & PMBUS_VOUT_TELEMETRY_ONLY)
++		return pmbus_read_telemetry_word(client, page, phase, reg);
++
+ 	rv = pmbus_set_page(client, page, phase);
+ 	if (rv < 0)
+ 		return rv;
+@@ -1620,6 +1672,9 @@
+ 				attr->reg, attr->class, true, true, false, true);
+ 	if (!base)
+ 		return -ENOMEM;
++	if (info->func[0] & PMBUS_VOUT_TELEMETRY_ONLY)
++		return 0;
++
+ 	/* No limit and alarm attributes for phase specific sensors */
+ 	if (attr->sfunc && phase == 0xff) {
+ 		ret = pmbus_add_limit_attrs(client, data, info, name,
+@@ -3750,12 +3805,27 @@
+ 	}
+ }
+ 
++static int pmbus_init_telemetry(struct i2c_client *client, const struct pmbus_driver_info *info)
++{
++	int page, ret;
++
++	for (page = 0; page < info->pages; page++) {
++		ret = pmbus_read_word_data(client, page, 0xff, PMBUS_READ_VOUT);
++		if (ret < 0)
++			return ret;
++	}
++
++	return 0;
++}
++
+ int pmbus_do_probe(struct i2c_client *client, struct pmbus_driver_info *info)
+ {
+ 	struct device *dev = &client->dev;
+ 	const struct pmbus_platform_data *pdata = dev_get_platdata(dev);
+ 	struct pmbus_data *data;
+ 	size_t groups_num = 0;
++	u32 functionality;
++	bool telemetry_only;
+ 	int ret;
+ 	int i;
+ 	char *name;
+@@ -3763,9 +3833,13 @@
+ 	if (!info)
+ 		return -ENODEV;
+ 
+-	if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_WRITE_BYTE
+-				     | I2C_FUNC_SMBUS_BYTE_DATA
+-				     | I2C_FUNC_SMBUS_WORD_DATA))
++	telemetry_only = info->func[0] & PMBUS_VOUT_TELEMETRY_ONLY;
++	functionality = I2C_FUNC_SMBUS_BYTE_DATA;
++	if (telemetry_only)
++		functionality |= I2C_FUNC_SMBUS_READ_WORD_DATA;
++	else
++		functionality |= I2C_FUNC_SMBUS_WRITE_BYTE | I2C_FUNC_SMBUS_WORD_DATA;
++	if (!i2c_check_functionality(client->adapter, functionality))
+ 		return -ENODEV;
+ 
+ 	data = devm_kzalloc(dev, sizeof(*data), GFP_KERNEL);
+@@ -3785,7 +3859,9 @@
+ 	mutex_init(&data->update_lock);
+ 	data->dev = dev;
+ 
+-	if (pdata)
++	if (telemetry_only)
++		data->flags = PMBUS_NO_WRITE_PROTECT | PMBUS_WRITE_PROTECTED;
++	else if (pdata)
+ 		data->flags = pdata->flags;
+ 	data->info = info;
+ 	data->currpage = -1;
+@@ -3796,7 +3872,10 @@
+ 		data->vout_high[i] = -1;
+ 	}
+ 
+-	ret = pmbus_init_common(client, data, info);
++	if (telemetry_only)
++		ret = pmbus_init_telemetry(client, info);
++	else
++		ret = pmbus_init_common(client, data, info);
+ 	if (ret < 0)
+ 		return ret;
+ 
+@@ -3827,6 +3906,9 @@
+ 		return PTR_ERR(data->hwmon_dev);
+ 	}
+ 
++	if (telemetry_only)
++		return 0;
++
+ 	ret = pmbus_regulator_register(data);
+ 	if (ret)
+ 		return ret;

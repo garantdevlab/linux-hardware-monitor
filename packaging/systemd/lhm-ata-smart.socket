@@ -1,0 +1,18 @@
+[Unit]
+Description=Linux Hardware Monitor ATA SMART snapshot socket
+
+[Socket]
+ListenSequentialPacket=/run/lhm-ata/smart.sock
+Accept=yes
+SocketUser=0
+SocketGroup=0
+SocketMode=0600
+DirectoryMode=0755
+RemoveOnStop=yes
+Backlog=4
+MaxConnections=1
+TriggerLimitIntervalSec=10s
+TriggerLimitBurst=8
+
+[Install]
+WantedBy=sockets.target

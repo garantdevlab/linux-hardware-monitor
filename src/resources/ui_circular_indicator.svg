@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="8.5" fill="none" stroke="#000" stroke-width="3" stroke-opacity=".42"
+          stroke-dasharray="3.3 1.15" transform="rotate(-90 12 12)"/>
+  <path d="M12 3.5a8.5 8.5 0 0 1 0 17" fill="none" stroke="#000" stroke-width="3"
+        stroke-dasharray="3.3 1.15"/>
+  <circle cx="12" cy="12" r="1.5" fill="#000"/>
+</svg>

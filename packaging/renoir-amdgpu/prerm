@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+root=${DPKG_ROOT:-}
+overlay=$root/lib/modules/7.0.0-43-generic/updates/lhm-renoir/amdgpu.ko
+state=$root/var/lib/lhm/amdgpu-renoir-stock/activation
+payload=$root/usr/lib/lhm/amdgpu-renoir-stock/amdgpu.ko
+
+if [ ! -e "$overlay" ] && [ ! -L "$overlay" ] && [ ! -e "$state" ] && [ ! -L "$state" ]; then
+    lhm_pinnacle_prerm "$1"
+    lhm_b350f_prerm "$1"
+    if [ "$1" = remove ] && [ -z "$root" ] && [ -d /run/systemd/system ]; then
+        for unit in lhm-renoir-bclk.timer lhm-renoir-bclk.service lhm-renoir-umc-snapshot.service lhm-renoir-cpu-vid.service; do
+            [ -f "/usr/lib/systemd/system/$unit" ] || continue
+            deb-systemd-invoke stop "$unit" || true
+        done
+    fi
+    if [ "$1" = remove ] && [ -z "$root" ] && [ -L /var/lib/dkms/lhm-renoir-umc/1/source ]; then
+        dkms remove -m lhm-renoir-umc -v 1 --all
+    fi
+    lhm_ata_prerm "$1"
+    exit 0
+fi
+
+# Only the incoming prerm knows the new package's module checksums. Keep
+# old-prerm strict so a package without this check cannot replace the payload.
+if [ "${1:-}" = failed-upgrade ] && [ -f "$overlay" ] && [ -f "$state" ] &&
+   (cd "${root:-/}" && sha256sum --strict --status -c <<'EOF'
+@MODULE_CHECKSUMS@
+EOF
+   ) && cmp -s -n "$(stat -c %s "$payload")" "$payload" "$overlay"; then
+    echo 'LHM TDC: AMDGPU payload matches the incoming package. Continuing with the active overlay.'
+    exit 0
+fi
+
+echo 'Complete AMDGPU overlay rollback before removing or replacing this package.' >&2
+echo 'sudo lhm-renoir-amdgpu-overlay disable' >&2
+exit 1

@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-28",
+  "license_decision": "MIT for LHM-owned code. Third-party grants retain their scope.",
+  "files": [
+    {
+      "path": "src/sensors/NvidiaNvmlSource.cpp",
+      "sha256": "bd7deacad9b467597e6a67c572860fc51f4a1bf8c6ae5cf59f7c1c53da4b1ae6",
+      "bytes": 113772,
+      "components": [
+        "nvml-public-abi",
+        "nvapi-public-bootstrap",
+        "nvapi-private-thermals",
+        "nvapi-private-voltage",
+        "nvapi-private-power-monitor"
+      ],
+      "local_file_license_assigned_by_this_audit": null,
+      "copyright_holder_for_local_implementation": "2026 Garant DevLab (LHM-owned implementation only)",
+      "audit_baseline_sha256": "f534ae473e22d81701500ea51415d68a51ff0d854946ed48e4ef970152b70699"
+    }
+  ],
+  "components": [
+    {
+      "id": "nvml-public-abi",
+      "files": [
+        "src/sensors/NvidiaNvmlSource.cpp"
+      ],
+      "ranges": {
+        "src/sensors/NvidiaNvmlSource.cpp": [
+          [
+            24,
+            119
+          ],
+          [
+            258,
+            258
+          ],
+          [
+            823,
+            845
+          ],
+          [
+            1303,
+            1328
+          ],
+          [
+            1565,
+            1625
+          ],
+          [
+            2024,
+            2032
+          ]
+        ]
+      },
+      "upstream": [
+        "nvml-header"
+      ],
+      "provenance": "Production comment expressly names exact header version; renamed/abbreviated ABI declarations and constants correspond. Expressive verbatim copying beyond those declarations is not proven.",
+      "classification": "documented-source-use-and-abi-match",
+      "notice": "NVML-13.2.82-NOTICE.txt",
+      "unresolved": [
+        "Determine copyright-relevant scope and header-specific conditions before claiming unqualified GPL compatibility."
+      ]
+    },
+    {
+      "id": "nvapi-public-bootstrap",
+      "files": [
+        "src/sensors/NvidiaNvmlSource.cpp"
+      ],
+      "ranges": {
+        "src/sensors/NvidiaNvmlSource.cpp": [
+          [
+            476,
+            504
+          ],
+          [
+            514,
+            551
+          ]
+        ]
+      },
+      "upstream": [
+        "nvapi-header",
+        "nvapi-interface",
+        "nvapi-common",
+        "lact-nvapi"
+      ],
+      "provenance": "Public function IDs/signatures/handle enumeration match official interface table. Historical exact NVIDIA header revision used by author is not established; this pinned revision is comparison evidence. LACT was a documented reference for direct Linux access.",
+      "classification": "public-abi-match-historical-revision-unconfirmed",
+      "notice": "NVIDIA-NVAPI-HEADERS-MIT.txt",
+      "unresolved": [
+        "Official MIT headers do not license proprietary Linux driver binaries or unlisted private ABI."
+      ]
+    },
+    {
+      "id": "nvapi-private-thermals",
+      "files": [
+        "src/sensors/NvidiaNvmlSource.cpp"
+      ],
+      "ranges": {
+        "src/sensors/NvidiaNvmlSource.cpp": [
+          [
+            364,
+            369
+          ],
+          [
+            411,
+            416
+          ],
+          [
+            505,
+            505
+          ],
+          [
+            1199,
+            1270
+          ]
+        ]
+      },
+      "upstream": [
+        "lact-nvapi",
+        "lact-license"
+      ],
+      "upstream_ranges": {
+        "lact-nvapi": [
+          [
+            30,
+            31
+          ],
+          [
+            92,
+            114
+          ],
+          [
+            221,
+            249
+          ],
+          [
+            461,
+            477
+          ],
+          [
+            493,
+            507
+          ]
+        ]
+      },
+      "provenance": "Original STEP-8 audit expressly names LACT signatures/layouts/conversions and mask algorithm. Same 168-byte v2 ABI, ID, slot 9 and 1/256 Celsius. LHM uses floating division and restricted/error-specific mask probing; LACT integer division and 32-bit search. Historical expressive translation not proven.",
+      "classification": "documented-reference-use-abi-and-algorithm-match",
+      "notice": "LACT-v0.10.1-MIT.txt",
+      "unresolved": [
+        "Author to identify adapted expressive portions if any; MIT notice retained conservatively for documented LACT reference scope, not whole LHM ownership."
+      ]
+    },
+    {
+      "id": "nvapi-private-voltage",
+      "files": [
+        "src/sensors/NvidiaNvmlSource.cpp"
+      ],
+      "ranges": {
+        "src/sensors/NvidiaNvmlSource.cpp": [
+          [
+            371,
+            379
+          ],
+          [
+            412,
+            418
+          ],
+          [
+            506,
+            506
+          ],
+          [
+            1272,
+            1298
+          ]
+        ]
+      },
+      "upstream": [
+        "lact-nvapi",
+        "lact-license"
+      ],
+      "upstream_ranges": {
+        "lact-nvapi": [
+          [
+            31,
+            31
+          ],
+          [
+            116,
+            121
+          ],
+          [
+            517,
+            541
+          ]
+        ]
+      },
+      "provenance": "Documented LACT reference; same 76-byte v1 ABI and rail-0 microvolt reading. LHM adds rail-id/range/version checking and unit conversion. Expressive copying not established.",
+      "classification": "documented-reference-use-and-private-abi-match",
+      "notice": "LACT-v0.10.1-MIT.txt",
+      "unresolved": [
+        "Confirm exact adaptation boundary with author."
+      ]
+    },
+    {
+      "id": "nvapi-private-power-monitor",
+      "files": [
+        "src/sensors/NvidiaNvmlSource.cpp"
+      ],
+      "ranges": {
+        "src/sensors/NvidiaNvmlSource.cpp": [
+          [
+            165,
+            281
+          ],
+          [
+            421,
+            516
+          ],
+          [
+            549,
+            550
+          ],
+          [
+            960,
+            1239
+          ],
+          [
+            2158,
+            2171
+          ]
+        ]
+      },
+      "upstream": [
+        "pynvraw-reference",
+        "pynvraw-reference-license"
+      ],
+      "additional_reference_url": "https://github.com/JustAMan/pynvraw/blob/9a860c547256cfc6f527bf4be3aeeed27d95fd85/src/pynvraw/nvapi_api.py",
+      "provenance": "The LHM PowerMonitor ABI subset uses the pinned pynvraw declarations for the call IDs, Info v3 and Status v1 layouts, mask transfer and units. Saved Linux runtime observations corroborate the board channel data and the ABI on the recorded driver versions. Published channel names follow the pinned tag definitions or use the channel number.",
+      "classification": "pinned-mit-abi-with-linux-runtime-evidence",
+      "notice": "PYNVRAW-REFERENCE-MIT.txt",
+      "unresolved": [
+        "Palit RTX 4080 channel 5 has driver tag 218 and no verified connector assignment in the pinned source and Linux observations."
+      ],
+      "upstream_ranges": {
+        "pynvraw-reference": [
+          [
+            116,
+            118
+          ],
+          [
+            460,
+            517
+          ],
+          [
+            519,
+            684
+          ],
+          [
+            952,
+            953
+          ],
+          [
+            1078,
+            1087
+          ]
+        ]
+      },
+      "linux_evidence": [
+        {
+          "profile": "palit-rtx4080-595.99.02",
+          "application_version": "0.1.0-92",
+          "driver_version": "595.99.02",
+          "power_monitor_rows_per_snapshot": 20,
+          "snapshots": [
+            {
+              "artifact_path": "gpl-preparation-2026-11-27/runtime/control-repeat/snapshot-20261127-221150-916.json",
+              "sha256": "cb810277e413d726149723543273281faca6f19b1181b00b39da018afe9cacfb"
+            },
+            {
+              "artifact_path": "gpl-preparation-2026-11-27/runtime/control-repeat/snapshot-20261127-221157-916.json",
+              "sha256": "06754503db6a5b8c54352e1c7044d5772009e288464290a984ffe8f6fb88fb8d"
+            }
+          ]
+        },
+        {
+          "profile": "asus-g713ic-rtx3050-595.99.02",
+          "application_version": "0.1.0-89",
+          "driver_version": "595.99.02",
+          "power_monitor_rows_per_snapshot": 4,
+          "snapshots": [
+            {
+              "artifact_path": "asus-acceptance-2026-11-27/received/report-candidate-44-repeat.json",
+              "sha256": "019ee4b820a55b0b9fa6b412709503df745da4ca1f7dd1344c15a2f36d27c0d3"
+            },
+            {
+              "artifact_path": "asus-acceptance-2026-11-27/received/report-load-43.json",
+              "sha256": "1b5bcb69d29bfdf70f9c4858a42bb90074ec1d8c467ebf1ce44ef02b509d31e6"
+            }
+          ]
+        },
+        {
+          "profile": "gtx1080ti-580-reference-subsystem-experimental",
+          "application_version": "0.1.0-89",
+          "driver_version": "580.178.04",
+          "power_monitor_rows_per_snapshot": 24,
+          "snapshots": [
+            {
+              "artifact_path": "kids-acceptance-2026-11-27/idle-44.json",
+              "sha256": "24cde2370c504f79b6309d7fa16d5f09d1e398962d0be07f806f6b8891008b3e"
+            },
+            {
+              "artifact_path": "kids-acceptance-2026-11-27/load-44.json",
+              "sha256": "a66976c144484815898f2a296eafc53ec2327554985248faf273e322f909f77c"
+            },
+            {
+              "artifact_path": "kids-acceptance-2026-11-27/after-sleep-stable-44.json",
+              "sha256": "0784e5a3a77a1ee4d27a4e3dc66c55fe7413c60a756665bfb5a2f67ed77dbaaf"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "original_reports": [
+    {
+      "filename": "NVIDIA-RTX4080-STEP-2-NVML-AND-LACT.md",
+      "sha256": "93da04fd11ed285385125e5fbf7b60497aafcadc54ae7c150b9eb385a47dff5b",
+      "bytes": 32783,
+      "status": "original repository, read-only evidence, not copied into public preparation"
+    },
+    {
+      "filename": "NVIDIA-RTX4080-STEP-8-DIRECT-TELEMETRY-AUDIT.md",
+      "sha256": "a2f67ab462ea9435af9c4357817eede598eef7e164e153c86e523e2f2564e826",
+      "bytes": 39359,
+      "status": "original repository, read-only evidence, not copied into public preparation"
+    },
+    {
+      "filename": "NVIDIA-RTX4080-STEP-9-HOTSPOT-CORE-VOLTAGE.md",
+      "sha256": "8055dd2730da37d4893ad9618a4f49d605e65fbf0433537466f36ba21a6ecffd",
+      "bytes": 11677,
+      "status": "original repository, read-only evidence, not copied into public preparation"
+    },
+    {
+      "filename": "NVIDIA-RTX4080-STEP-10-POWER-RAILS-AUDIT.md",
+      "sha256": "b5eaae3609595c1ec29873165368918a3df6169f8f4492e29c6da9ef149f0ec8",
+      "bytes": 24746,
+      "status": "original repository, read-only evidence, not copied into public preparation"
+    },
+    {
+      "filename": "NVIDIA-RTX4080-STEP-11-POWER-RAILS-INTEGRATION.md",
+      "sha256": "01092ee1c4a3e89203dc484d3e9b79d606821c0d4981babf06c2bbd4e8ef4dcf",
+      "bytes": 13113,
+      "status": "original repository, read-only evidence, not copied into public preparation"
+    }
+  ],
+  "hash_scope": "The file digest and PowerMonitor line ranges refer to the current publication source. Other component line ranges refer to the historical pre-notice audit baseline.",
+  "scope": "Public production source inventory; internal fixture entries are retained only in the external historical audit."
+}

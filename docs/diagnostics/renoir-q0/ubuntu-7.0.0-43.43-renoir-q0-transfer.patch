@@ -1,0 +1,367 @@
+--- a/drivers/gpu/drm/amd/pm/swsmu/amdgpu_smu.c
++++ b/drivers/gpu/drm/amd/pm/swsmu/amdgpu_smu.c
+@@ -963,6 +963,7 @@
+ 
+ static int smu_init_fb_allocations(struct smu_context *smu)
+ {
++	static atomic64_t renoir_bo_ids = ATOMIC64_INIT(0);
+ 	struct amdgpu_device *adev = smu->adev;
+ 	struct smu_table_context *smu_table = &smu->smu_table;
+ 	struct smu_table *tables = smu_table->tables;
+@@ -1022,6 +1023,8 @@
+ 			amdgpu_bo_free_kernel(&tables[SMU_TABLE_PMSTATUSLOG].bo,
+ 					      &tables[SMU_TABLE_PMSTATUSLOG].mc_address,
+ 					      &tables[SMU_TABLE_PMSTATUSLOG].cpu_addr);
++	} else if (adev->asic_type == CHIP_RENOIR) {
++		smu_table->renoir_driver_bo_id = atomic64_inc_return(&renoir_bo_ids);
+ 	}
+ 
+ 	return ret;
+@@ -1041,6 +1044,7 @@
+ 	amdgpu_bo_free_kernel(&driver_table->bo,
+ 			      &driver_table->mc_address,
+ 			      &driver_table->cpu_addr);
++	smu_table->renoir_driver_bo_id = 0;
+ 
+ 	return 0;
+ }
+--- a/drivers/gpu/drm/amd/pm/swsmu/inc/amdgpu_smu.h
++++ b/drivers/gpu/drm/amd/pm/swsmu/inc/amdgpu_smu.h
+@@ -406,6 +406,7 @@
+ 	 * which content driver is interested.
+ 	 */
+ 	struct smu_table		driver_table;
++	u64				renoir_driver_bo_id;
+ 	struct smu_table		memory_pool;
+ 	struct smu_table		dummy_read_1_table;
+ 	uint8_t                         thermal_controller_type;
+@@ -617,6 +618,7 @@
+  * @num_out_args: Number of output arguments to read
+  * @flags: Message flags (SMU_MSG_FLAG_*)
+  * @timeout: Per-message timeout in us (0 = use default)
++ * @renoir_trace: Optional observations for the Renoir gpu_metrics transfer
+  */
+ struct smu_msg_args {
+ 	enum smu_message_type msg;
+@@ -626,6 +628,7 @@
+ 	int num_out_args;
+ 	u32 flags;
+ 	u32 timeout;
++	struct renoir_q0_transfer *renoir_trace;
+ };
+ 
+ /**
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu_cmn.h
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu_cmn.h
+@@ -182,6 +182,19 @@
+ 			      void *metrics_table,
+ 			      bool bypass_cache);
+ 
++/* Stack-owned observations, filled only for the instrumented Renoir call. */
++struct renoir_q0_transfer {
++	u64 tx, bo_id, capacity;
++	u64 start_ns, sent_ns, reply_ns, sync_ns, copy_ns;
++	u32 limit, length;
++	u32 pre_rsp, post_rsp;
++	int pre_ret, post_ret;
++	bool pre_valid, post_valid;
++};
++
++int smu_cmn_get_metrics_table_traced(struct smu_context *smu, void *metrics_table,
++				     bool bypass_cache, struct renoir_q0_transfer *trace);
++
+ int smu_cmn_get_combo_pptable(struct smu_context *smu);
+ 
+ int smu_cmn_set_mp1_state(struct smu_context *smu,
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu_cmn.c
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu_cmn.c
+@@ -159,10 +159,9 @@
+  * @param, but we can't assume that. This also eliminates more
+  * conditionals.
+  */
+-int smu_cmn_send_smc_msg_with_param(struct smu_context *smu,
+-				    enum smu_message_type msg,
+-				    uint32_t param,
+-				    uint32_t *read_arg)
++static int smu_cmn_send_with_trace(struct smu_context *smu,
++				   enum smu_message_type msg, u32 param,
++				   u32 *read_arg, struct renoir_q0_transfer *trace)
+ {
+ 	struct smu_msg_ctl *ctl = &smu->msg_ctl;
+ 	struct smu_msg_args args = {
+@@ -172,6 +171,7 @@
+ 		.num_out_args = read_arg ? 1 : 0,
+ 		.flags = 0,
+ 		.timeout = 0,
++		.renoir_trace = trace,
+ 	};
+ 	int ret;
+ 
+@@ -183,6 +183,14 @@
+ 	return ret;
+ }
+ 
++int smu_cmn_send_smc_msg_with_param(struct smu_context *smu,
++				    enum smu_message_type msg,
++				    uint32_t param,
++				    uint32_t *read_arg)
++{
++	return smu_cmn_send_with_trace(smu, msg, param, read_arg, NULL);
++}
++
+ int smu_cmn_send_smc_msg(struct smu_context *smu,
+ 			 enum smu_message_type msg,
+ 			 uint32_t *read_arg)
+@@ -417,6 +425,7 @@
+ 	struct smu_context *smu = ctl->smu;
+ 	struct amdgpu_device *adev = smu->adev;
+ 	const struct cmn2asic_msg_mapping *mapping;
++	struct renoir_q0_transfer *trace = args->renoir_trace;
+ 	u32 reg, msg_flags;
+ 	int ret, index;
+ 	bool skip_pre_poll = false;
+@@ -469,6 +478,11 @@
+ 	if (!skip_pre_poll) {
+ 		reg = __smu_msg_v1_poll_stat(ctl, args->timeout);
+ 		ret = smu_msg_v1_decode_response(reg);
++		if (trace) {
++			trace->pre_valid = true;
++			trace->pre_rsp = reg;
++			trace->pre_ret = ret;
++		}
+ 		if (reg == SMU_RESP_NONE || ret == -EREMOTEIO) {
+ 			__smu_msg_v1_print_error(ctl, reg, args);
+ 			goto out;
+@@ -477,6 +491,8 @@
+ 
+ 	/* Send message */
+ 	__smu_msg_v1_send(ctl, (u16)index, args);
++	if (trace)
++		trace->sent_ns = ktime_get_ns();
+ 
+ 	/* Post-poll (skip if ASYNC) */
+ 	if (args->flags & SMU_MSG_FLAG_ASYNC) {
+@@ -486,6 +502,12 @@
+ 
+ 	reg = __smu_msg_v1_poll_stat(ctl, args->timeout);
+ 	ret = smu_msg_v1_decode_response(reg);
++	if (trace) {
++		trace->reply_ns = ktime_get_ns();
++		trace->post_valid = true;
++		trace->post_rsp = reg;
++		trace->post_ret = ret;
++	}
+ 
+ 	/* FW state update on fatal error */
+ 	if (ret == -EREMOTEIO) {
+@@ -1035,11 +1057,10 @@
+ 	return ret;
+ }
+ 
+-int smu_cmn_update_table(struct smu_context *smu,
+-			 enum smu_table_id table_index,
+-			 int argument,
+-			 void *table_data,
+-			 bool drv2smu)
++static int smu_cmn_update_table_traced(struct smu_context *smu,
++				      enum smu_table_id table_index, int argument,
++				      void *table_data, bool drv2smu,
++				      struct renoir_q0_transfer *trace)
+ {
+ 	struct smu_table_context *smu_table = &smu->smu_table;
+ 	struct amdgpu_device *adev = smu->adev;
+@@ -1053,6 +1074,12 @@
+ 		return -EINVAL;
+ 
+ 	table_size = smu_table->tables[table_index].size;
++	if (trace) {
++		trace->bo_id = smu_table->renoir_driver_bo_id;
++		trace->capacity = table->bo ? amdgpu_bo_size(table->bo) : 0;
++		trace->limit = table->size;
++		trace->length = table_size;
++	}
+ 
+ 	if (drv2smu) {
+ 		memcpy(table->cpu_addr, table_data, table_size);
+@@ -1063,22 +1090,31 @@
+ 		amdgpu_hdp_flush(adev, NULL);
+ 	}
+ 
+-	ret = smu_cmn_send_smc_msg_with_param(smu, drv2smu ?
+-					  SMU_MSG_TransferTableDram2Smu :
+-					  SMU_MSG_TransferTableSmu2Dram,
+-					  table_id | ((argument & 0xFFFF) << 16),
+-					  NULL);
++	ret = smu_cmn_send_with_trace(smu, drv2smu ?
++				      SMU_MSG_TransferTableDram2Smu : SMU_MSG_TransferTableSmu2Dram,
++				      table_id | ((argument & 0xFFFF) << 16), NULL, trace);
+ 	if (ret)
+ 		return ret;
+ 
+ 	if (!drv2smu) {
+ 		amdgpu_hdp_invalidate(adev, NULL);
++		if (trace)
++			trace->sync_ns = ktime_get_ns();
+ 		memcpy(table_data, table->cpu_addr, table_size);
++		if (trace)
++			trace->copy_ns = ktime_get_ns();
+ 	}
+ 
+ 	return 0;
+ }
+ 
++int smu_cmn_update_table(struct smu_context *smu,
++			 enum smu_table_id table_index,
++			 int argument, void *table_data, bool drv2smu)
++{
++	return smu_cmn_update_table_traced(smu, table_index, argument, table_data, drv2smu, NULL);
++}
++
+ int smu_cmn_write_watermarks_table(struct smu_context *smu)
+ {
+ 	void *watermarks_table = smu->smu_table.watermarks_table;
+@@ -1104,9 +1140,8 @@
+ 				    true);
+ }
+ 
+-int smu_cmn_get_metrics_table(struct smu_context *smu,
+-			      void *metrics_table,
+-			      bool bypass_cache)
++int smu_cmn_get_metrics_table_traced(struct smu_context *smu, void *metrics_table,
++				     bool bypass_cache, struct renoir_q0_transfer *trace)
+ {
+ 	struct smu_table_context *smu_table = &smu->smu_table;
+ 	uint32_t table_size =
+@@ -1116,11 +1151,8 @@
+ 	if (bypass_cache ||
+ 	    !smu_table->metrics_time ||
+ 	    time_after(jiffies, smu_table->metrics_time + msecs_to_jiffies(1))) {
+-		ret = smu_cmn_update_table(smu,
+-				       SMU_TABLE_SMU_METRICS,
+-				       0,
+-				       smu_table->metrics_table,
+-				       false);
++		ret = smu_cmn_update_table_traced(smu, SMU_TABLE_SMU_METRICS, 0,
++						  smu_table->metrics_table, false, trace);
+ 		if (ret) {
+ 			dev_info(smu->adev->dev, "Failed to export SMU metrics table!\n");
+ 			return ret;
+@@ -1134,6 +1166,13 @@
+ 	return 0;
+ }
+ 
++int smu_cmn_get_metrics_table(struct smu_context *smu,
++			      void *metrics_table,
++			      bool bypass_cache)
++{
++	return smu_cmn_get_metrics_table_traced(smu, metrics_table, bypass_cache, NULL);
++}
++
+ int smu_cmn_get_combo_pptable(struct smu_context *smu)
+ {
+ 	void *pptable = smu->smu_table.combo_pptable;
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_q0_trace.h
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_q0_trace.h
+@@ -27,6 +27,52 @@
+ #include <generated/utsrelease.h>
+ #include <linux/ktime.h>
+ #include <linux/tracepoint.h>
++#include "../smu_cmn.h"
++
++TRACE_EVENT(amdgpu_renoir_q0_transfer,
++	TP_PROTO(const char *bdf, u32 smc, const struct renoir_q0_transfer *transfer,
++		 int error, u64 generation, u64 seq, u64 frame_ns, u64 gpu_ns),
++	TP_ARGS(bdf, smc, transfer, error, generation, seq, frame_ns, gpu_ns),
++
++	TP_STRUCT__entry(
++		__string(bdf, bdf)
++		__string(build, "ubuntu-7.0.0-43.43-amdgpu-renoir-tdc.1-q0trace.1")
++		__field(u32, smc)
++		__field_struct(struct renoir_q0_transfer, transfer)
++		__field(u64, end_ns)
++		__field(int, error)
++		__field(u64, generation)
++		__field(u64, seq)
++		__field(u64, frame_ns)
++		__field(u64, gpu_ns)
++	),
++
++	TP_fast_assign(
++		__assign_str(bdf);
++		__assign_str(build);
++		__entry->smc = smc;
++		__entry->transfer = *transfer;
++		__entry->end_ns = ktime_get_ns();
++		__entry->error = error;
++		__entry->generation = generation;
++		__entry->seq = seq;
++		__entry->frame_ns = frame_ns;
++		__entry->gpu_ns = gpu_ns;
++	),
++
++	TP_printk("bdf=%s build=%s smc=0x%08x tx=%llu bo=%llu capacity=%llu limit=%u offset=0 length=%u "
++		  "start_ns=%llu pre_valid=%u pre_rsp=0x%08x pre_ret=%d sent_ns=%llu "
++		  "post_valid=%u post_rsp=0x%08x post_ret=%d reply_ns=%llu sync_ns=%llu copy_ns=%llu "
++		  "end_ns=%llu error=%d generation=%llu seq=%llu frame_ns=%llu gpu_ns=%llu",
++		  __get_str(bdf), __get_str(build), __entry->smc, __entry->transfer.tx,
++		  __entry->transfer.bo_id, __entry->transfer.capacity, __entry->transfer.limit,
++		  __entry->transfer.length, __entry->transfer.start_ns, __entry->transfer.pre_valid,
++		  __entry->transfer.pre_rsp, __entry->transfer.pre_ret, __entry->transfer.sent_ns,
++		  __entry->transfer.post_valid, __entry->transfer.post_rsp, __entry->transfer.post_ret,
++		  __entry->transfer.reply_ns, __entry->transfer.sync_ns, __entry->transfer.copy_ns,
++		  __entry->end_ns, __entry->error, __entry->generation, __entry->seq,
++		  __entry->frame_ns, __entry->gpu_ns)
++);
+ 
+ TRACE_EVENT(amdgpu_renoir_q0_metrics,
+ 	TP_PROTO(const char *bdf, u32 smc, u64 sequence, u64 gpu_ns,
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.c
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.c
+@@ -1404,6 +1404,7 @@
+ static ssize_t renoir_get_gpu_metrics(struct smu_context *smu,
+ 				      void **table)
+ {
++	static atomic64_t transfer_ids = ATOMIC64_INIT(0);
+ 	struct gpu_metrics_v2_2 *gpu_metrics =
+ 		(struct gpu_metrics_v2_2 *)smu_driver_table_ptr(
+ 			smu, SMU_DRIVER_TABLE_GPU_METRICS);
+@@ -1415,14 +1416,26 @@
+ 	bool publish = amdgpu_renoir_q0_supported(adev) && amdgpu_renoir_q0_active(adev);
+ 	int ret = 0;
+ 	bool capture = renoir_q0_trace_enabled(smu);
++	bool trace_transfer = trace_amdgpu_renoir_q0_transfer_enabled() &&
++			      amdgpu_renoir_q0_supported(adev);
++	struct renoir_q0_transfer transfer;
+ 
+ 	if (publish) {
+ 		reset_counter = atomic_read(&adev->gpu_reset_counter);
+ 		generation = amdgpu_renoir_q0_begin(adev, reset_counter);
+ 	}
+ 
+-	ret = smu_cmn_get_metrics_table(smu, &metrics, true);
++	if (trace_transfer)
++		transfer = (struct renoir_q0_transfer) {
++			.tx = atomic64_inc_return(&transfer_ids),
++			.start_ns = ktime_get_ns(),
++		};
++	ret = smu_cmn_get_metrics_table_traced(smu, &metrics, true,
++					      trace_transfer ? &transfer : NULL);
+ 	if (ret) {
++		if (trace_transfer)
++			trace_amdgpu_renoir_q0_transfer(pci_name(adev->pdev), adev->pm.fw_version,
++						       &transfer, ret, 0, 0, 0, 0);
+ 		if (capture)
+ 			trace_amdgpu_renoir_q0_metrics(pci_name(smu->adev->pdev),
+ 						      smu->adev->pm.fw_version,
+@@ -1504,6 +1517,11 @@
+ 
+ 	smu_driver_table_update_cache_time(smu, SMU_DRIVER_TABLE_GPU_METRICS);
+ 
++	if (trace_transfer)
++		trace_amdgpu_renoir_q0_transfer(pci_name(adev->pdev), adev->pm.fw_version, &transfer, 0,
++					       sequence ? generation : 0, sequence,
++					       sequence ? monotonic_ns : 0, gpu_metrics->system_clock_counter);
++
+ 	if (capture && sequence && renoir_q0_trace_enabled(smu))
+ 		trace_amdgpu_renoir_q0_metrics(pci_name(smu->adev->pdev),
+ 					      smu->adev->pm.fw_version,

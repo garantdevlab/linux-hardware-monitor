@@ -1,0 +1,103 @@
+#!/usr/bin/python3 -IB
+"""Serve bounded NVMe controller SMART reads over standard I/O."""
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import stat
+import subprocess
+import sys
+import time
+
+INSTALLED = Path("/usr/libexec/linux-hw-monitor/lhm-nvme-smart-reference")
+TOOLS = (Path("/usr/sbin/nvme"), Path("/usr/bin/nvme"))
+DEV = Path("/dev")
+SYS = Path("/sys")
+
+
+def trusted(path):
+    try:
+        return path.resolve(strict=True) == path and all(
+            (info := part.stat()).st_uid == 0 and not info.st_mode & 0o022
+            for part in (path, *path.parents)
+        )
+    except (OSError, RuntimeError):
+        return False
+
+
+def controller_pci(name, device):
+    node = device.lstat()
+    if not stat.S_ISCHR(node.st_mode):
+        raise OSError("NVMe controller node is not a character device")
+    number = f"{os.major(node.st_rdev)}:{os.minor(node.st_rdev)}"
+    controller = (SYS / "class/nvme" / name).resolve(strict=True)
+    if (not controller.is_relative_to(SYS / "devices") or controller.name != name
+            or (controller / "dev").read_text(encoding="ascii").strip() != number
+            or (SYS / "dev/char" / number).resolve(strict=True) != controller):
+        raise OSError("NVMe controller device number does not match sysfs")
+    address = (controller / "device").resolve().name
+    return address if re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]", address) else ""
+
+
+def sample(name, tool):
+    start = time.monotonic_ns()
+    utc = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    device = DEV / name
+    arguments = ("smart-log", str(device), "--output-format=json")
+    status, code, address, out, err = "device_unverified", None, "", b"", b""
+    try:
+        address = controller_pci(name, device)
+        status = "unavailable"
+        result = subprocess.run((str(tool), *arguments), stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=2, cwd="/",
+                                env={"LC_ALL": "C", "PATH": "/usr/sbin:/usr/bin"})
+        code, out, err = result.returncode, result.stdout, result.stderr
+        if code == 0:
+            try:
+                data = json.loads(out[:32768])
+                status = "read" if isinstance(data, dict) and data else "invalid_output"
+            except (ValueError, RecursionError):
+                status = "invalid_output"
+    except subprocess.TimeoutExpired as error:
+        status, out = "interrupted", error.stdout or b""
+        err = (error.stderr or b"") + b"\nnvme SMART read timed out"
+    except (OSError, RuntimeError) as error:
+        err = str(error).encode(errors="replace")
+    return {"program": str(tool), "arguments": arguments, "authorization": "polkit", "device": str(device),
+            "pci_address": address, "started_utc": utc, "start_monotonic_ns": str(start),
+            "end_monotonic_ns": str(time.monotonic_ns()), "status": status, "exit_code": code,
+            "stdout": out[:32768].decode(errors="replace"), "stderr": err[:2048].decode(errors="replace")}
+
+
+def serve(source, output, tool):
+    for _ in range(256):
+        request = source.readline(16)
+        if not request:
+            return 0
+        if not re.fullmatch(rb"nvme[0-9]{1,10}\n", request):
+            return 2
+        print(json.dumps(sample(request[:-1].decode("ascii"), tool), separators=(",", ":")),
+              file=output, flush=True)
+    return 0
+
+
+def main():
+    tool = next((path for path in TOOLS if trusted(path) and os.access(path, os.X_OK)), None)
+    if (sys.argv[1:] != ["--read"] or os.geteuid() != 0 or Path(__file__) != INSTALLED
+            or not trusted(INSTALLED) or not trusted(DEV) or tool is None):
+        print("The installed NVMe SMART reader could not be verified.", file=sys.stderr)
+        return 2
+
+    def expire(*_):
+        raise SystemExit(0)
+
+    signal.signal(signal.SIGALRM, expire)
+    signal.alarm(600)
+    return serve(sys.stdin.buffer, sys.stdout, tool)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

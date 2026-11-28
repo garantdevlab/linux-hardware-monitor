@@ -1,0 +1,625 @@
+{
+  "schema_version": 1,
+  "prepared": "2026-11-28",
+  "project": "Garant DevLab Linux Hardware Monitor",
+  "scope": "Public LHM source licensing decision; component terms and unresolved provenance, not release approval",
+  "author_license_decision": "MIT",
+  "own_code_copyright": "2026 Garant DevLab",
+  "new_distribution_grant_for_own_code": true,
+  "resource_license_decision": "CC-BY-4.0",
+  "release_approval": false,
+  "path_convention": "source_files are source-tree references; notices are relative to this installed legal directory",
+  "components": [
+    {
+      "id": "lhm-own-code",
+      "relationship": "application, helpers, scripts, profiles and documentation except identified third-party material",
+      "license_expression": "MIT",
+      "status": "author-decision-confirmed",
+      "copyright": "2026 Garant DevLab",
+      "grant": true,
+      "scope": [
+        "src/",
+        "packaging/",
+        "hardware-profiles/",
+        "translations/",
+        "CMakeLists.txt",
+        "README.md",
+        "docs/"
+      ],
+      "note": "MIT applies to LHM-owned application, helpers, scripts, profiles and documentation. Identified third-party material, explicitly licensed module files and the separately licensed image resources retain their own terms; unresolved third-party provenance is not cleared by this grant.",
+      "source_license_file": "LICENSE",
+      "installed_license_file": "../LICENSE"
+    },
+    {
+      "id": "lhm-images",
+      "relationship": "31 source images, 28 embedded",
+      "license_expression": "CC-BY-4.0",
+      "status": "author-decision-confirmed",
+      "copyright": "2026 Garant DevLab (to the extent applicable rights are held)",
+      "grant": true,
+      "source_files": [
+        "src/resources/chevron_down.svg",
+        "src/resources/error.png",
+        "src/resources/more_vertical.svg",
+        "src/resources/sensor_bus.png",
+        "src/resources/sensor_current.png",
+        "src/resources/sensor_fan.png",
+        "src/resources/sensor_frequency.png",
+        "src/resources/sensor_humidity.png",
+        "src/resources/sensor_information.png",
+        "src/resources/sensor_memory.png",
+        "src/resources/sensor_memory_timings.png",
+        "src/resources/sensor_performance.png",
+        "src/resources/sensor_power.png",
+        "src/resources/sensor_storage_io.png",
+        "src/resources/sensor_storage_smart.png",
+        "src/resources/sensor_temperature.png",
+        "src/resources/sensor_utilization.png",
+        "src/resources/sensor_voltage.png",
+        "src/resources/settings_check.svg",
+        "src/resources/star.png",
+        "src/resources/ui_auto_layout.svg",
+        "src/resources/ui_charts.svg",
+        "src/resources/ui_circular_indicator.svg",
+        "src/resources/ui_grid.svg",
+        "src/resources/ui_heat_map.svg",
+        "src/resources/ui_indicator_bar.svg",
+        "src/resources/ui_monitor.svg",
+        "src/resources/ui_sensors.svg",
+        "src/resources/ui_settings.svg",
+        "src/resources/ui_speedometer.svg",
+        "src/resources/ui_tiles.svg"
+      ],
+      "notices": [
+        "RESOURCES-NOTICE.md",
+        "RESOURCES.json"
+      ],
+      "provenance": "Generated with ChatGPT. Author-confirmed; session/date/input-reference rights undocumented. Scope is exactly the 31 inventoried icons; no MIT grant for these images is inferred.",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "legal_code_url": "https://creativecommons.org/licenses/by/4.0/legalcode.en"
+    },
+    {
+      "id": "lhm-startup-artwork",
+      "relationship": "Two author-provided original artworks, eight derived application icons and one derived splash PNG; nine derived files embedded, eight also installed as desktop icons",
+      "license_expression": "CC-BY-4.0",
+      "status": "author-decision-confirmed",
+      "copyright": "2026 Garant DevLab (to the extent applicable rights are held)",
+      "grant": true,
+      "source_files": [
+        "src/resources/app_icon.png",
+        "src/resources/app_preview.png",
+        "src/resources/app-icons/linux-hardware-monitor-16.png",
+        "src/resources/app-icons/linux-hardware-monitor-24.png",
+        "src/resources/app-icons/linux-hardware-monitor-32.png",
+        "src/resources/app-icons/linux-hardware-monitor-48.png",
+        "src/resources/app-icons/linux-hardware-monitor-64.png",
+        "src/resources/app-icons/linux-hardware-monitor-128.png",
+        "src/resources/app-icons/linux-hardware-monitor-256.png",
+        "src/resources/app-icons/linux-hardware-monitor-512.png",
+        "src/resources/startup/app-preview.png"
+      ],
+      "notices": [
+        "RESOURCES-NOTICE.md",
+        "RESOURCES.json",
+        "components/resources.json"
+      ],
+      "provenance": "Application icon and splash supplied by the author as existing source assets; author expressly confirmed CC BY 4.0 with Garant DevLab attribution. Generation session/date/input references are not documented. Derived-file origins, hashes and transformations are recorded in the resource inventories.",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "legal_code_url": "https://creativecommons.org/licenses/by/4.0/legalcode.en"
+    },
+    {
+      "id": "nvml-header-abi",
+      "relationship": "documented NVML ABI subset in production and test sources",
+      "license_expression": "LicenseRef-NVML-Header-Notice",
+      "status": "exact-header-notice-confirmed-scope-review-pending",
+      "copyright": "1993-2026 NVIDIA Corporation",
+      "revision": "a940d4c1109d53b111a8286167638bf43ee8ad0d",
+      "version": "NVML 13.2.82 / go-nvml v0.13.2-0",
+      "source_files": [
+        "src/sensors/NvidiaNvmlSource.cpp"
+      ],
+      "notices": [
+        "nvidia/NVML-13.2.82-NOTICE.txt"
+      ],
+      "source_url": "https://github.com/NVIDIA/go-nvml/blob/a940d4c1109d53b111a8286167638bf43ee8ad0d/pkg/nvml/nvml.h",
+      "limitations": [
+        "The header carries its own permission. The go-nvml wrapper is Apache-2.0.",
+        "Disclaimer and US Government notice must be retained in user documentation and internal code comments.",
+        "Scope and GPLv3 compatibility of copyright-relevant material require separate review."
+      ]
+    },
+    {
+      "id": "nvapi-public-headers",
+      "relationship": "public API IDs and declarations; historical exact source revision not established",
+      "license_expression": "MIT",
+      "status": "pinned-comparison-header-license-confirmed",
+      "copyright": "2019-2026 NVIDIA CORPORATION & AFFILIATES",
+      "revision": "51e5aae4bc40c3ccd3fb7d4dfd94256e7bfc496e",
+      "notices": [
+        "nvidia/NVIDIA-NVAPI-HEADERS-MIT.txt"
+      ],
+      "limitations": [
+        "The MIT header grant does not cover proprietary driver libraries or unlisted private ABI."
+      ]
+    },
+    {
+      "id": "lact-private-nvapi-reference",
+      "relationship": "documented thermals/hotspot/voltage reference",
+      "license_expression": "MIT",
+      "status": "reference-use-confirmed-expressive-copying-not-established",
+      "copyright": "2023 Ilya Zlobintsev",
+      "revision": "30dc182391e2c002f6f7c988e76aa477a4772aa2",
+      "version": "v0.10.1",
+      "notices": [
+        "nvidia/LACT-v0.10.1-MIT.txt"
+      ],
+      "limitations": [
+        "No attribution of the entire LHM NVIDIA implementation or PowerMonitor to LACT.",
+        "Exact extent of any expressive adaptation remains an author decision."
+      ]
+    },
+    {
+      "id": "pynvraw-powermonitor-reference",
+      "relationship": "PowerMonitor ABI subset adapted from the pinned pynvraw declarations and corroborated by saved Linux runtime measurements",
+      "license_expression": "MIT",
+      "status": "pinned-mit-abi-with-linux-runtime-evidence",
+      "copyright": "2021 Vasily",
+      "revision": "9a860c547256cfc6f527bf4be3aeeed27d95fd85",
+      "source_url": "https://github.com/JustAMan/pynvraw/blob/9a860c547256cfc6f527bf4be3aeeed27d95fd85/src/pynvraw/nvapi_api.py",
+      "source_files": [
+        "src/sensors/NvidiaNvmlSource.cpp"
+      ],
+      "notices": [
+        "nvidia/PYNVRAW-REFERENCE-MIT.txt"
+      ],
+      "limitations": [
+        "Board channel indices, tags and classes are corroborated by Linux snapshots. Palit channel 5 is identified by index and tag 218.",
+        "The MIT notice applies to the pynvraw material. The installed NVIDIA driver has separate terms."
+      ]
+    },
+    {
+      "id": "nvidia-driver-libraries",
+      "relationship": "external dlopen libraries libnvidia-ml.so.1 and libnvidia-api.so.1",
+      "license_expression": "LicenseRef-NVIDIA-System-Libraries-Unresolved",
+      "status": "external-system-libraries-analysis-unresolved",
+      "bundled": false,
+      "limitations": [
+        "Same-process ABI calls occur; lack of DT_NEEDED or bundled drivers does not establish GPL compatibility.",
+        "GPLv3 System Libraries conditions remain unresolved for each relevant library, especially private NvAPI.",
+        "No additional linking permission is issued or presumed."
+      ]
+    },
+    {
+      "id": "renoir-pm-replay-map",
+      "relationship": "27 replay fields reconstructed from public ABI word indices, with the existing replay contract",
+      "license_expression": "MIT",
+      "status": "public-abi-reference-and-existing-decoder",
+      "source_files": [
+        "hardware-profiles/pm-formats/amd-renoir-00370005.json",
+        "src/sensors/RenoirPmTable.cpp",
+        "src/sensors/AmdPmSensorProjection.cpp"
+      ],
+      "copyright": "2026 Garant DevLab (LHM-owned expression only)",
+      "grant": true,
+      "public_reference": {
+        "repository": "mann1x/ryzen_monitor_ng",
+        "revision": "bcdd3e35e0f911c216dd23c655717a9d8ac89905",
+        "path": "src/pm_tables.c",
+        "symbol": "pm_table_0x370005"
+      },
+      "limitations": [
+        "Public reference used for ABI facts. Its implementation, comments and upstream map structure are not incorporated.",
+        "LHM's retained Qt decoder and projection use its typed replay contract. The historical 2212-byte minimum is an archive compatibility threshold. The exact firmware table size remains unknown.",
+        "Linux gpu_metrics and q0 measurements are from separate interfaces. The full PM table has no admitted live transport on the tested system.",
+        "Separate historical captures and analyses are outside the scope of the public release."
+      ]
+    },
+    {
+      "id": "pm-catalogs-and-decoder",
+      "relationship": "Vermeer 0x00380805 live map and decoder. The map was regenerated from published ABI facts.",
+      "license_expression": "MIT",
+      "status": "map-reconstructed-from-public-abi-and-checked-against-owned-linux-captures",
+      "source_files": [
+        "hardware-profiles/pm-formats/amd-vermeer-00380805.json",
+        "src/sensors/SmuPmTable.cpp"
+      ],
+      "copyright": "2026 Garant DevLab (LHM-owned expression only)",
+      "grant": true,
+      "reference": {
+        "repository": "hattedsquirrel/ryzen_monitor",
+        "revision": "7529c7cfc2688d9781912c84adfc0343d83dc78c",
+        "path": "src/pm_tables.c",
+        "symbol": "pm_table_0x380805",
+        "estimator_reference": "src/ryzen_monitor.c"
+      },
+      "limitations": [
+        "The reconstruction uses public word indices and the published EDC relationship. LHM recorded the formula on 2026-11-08, implemented it by 2026-11-09 and recorded the HWiNFO comparison on 2026-11-12.",
+        "LHM retains its field identifiers, value checks and hardware admission. There is no newly enabled live MEMCLK or per-core power mapping.",
+        "An internal cross-check used 92 owned Linux frames on a Ryzen 9 5950X. Rail calibration and undocumented firmware semantics remain unverified.",
+        "Separate historical analyses are outside the scope of this reconstruction."
+      ]
+    },
+    {
+      "id": "ryzenadj-pm-reference",
+      "relationship": "public getter/offset corroboration; implementation not bundled",
+      "license_expression": "LicenseRef-RyzenAdj-Per-File-Terms",
+      "status": "reference-only-no-runtime-incorporation-finding",
+      "revision": "5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a",
+      "notices": [
+        "pm/upstream/RyzenAdj/LICENSE",
+        "pm/upstream/RyzenAdj/api.c.notice.txt",
+        "pm/upstream/RyzenAdj/main.c.notice.txt",
+        "pm/upstream/RyzenAdj/ryzenadj.h.notice.txt"
+      ],
+      "limitations": [
+        "Per-file terms are not flattened into one license for LHM."
+      ],
+      "upstream_license_observation": {
+        "root_license_text": "LGPL-3.0",
+        "lib/api.c": "LGPL marker without version",
+        "main.c": "GPL-2.0 marker"
+      }
+    },
+    {
+      "id": "ryzen-monitor-pm-reference",
+      "relationship": "public word indices and EDC relationship used for the Vermeer reconstruction",
+      "license_expression": "LicenseRef-RyzenMonitor-Root-File-Discrepancy",
+      "status": "reference-only-root-and-file-terms-recorded",
+      "copyright": "2021-2022 Florian Huehn",
+      "revision": "7529c7cfc2688d9781912c84adfc0343d83dc78c",
+      "notices": [
+        "pm/upstream/ryzen_monitor/LICENSE",
+        "pm/upstream/ryzen_monitor/pm_tables.c.notice.txt",
+        "pm/upstream/ryzen_monitor/ryzen_monitor.c.notice.txt",
+        "components/licenses/GPL-3.0-only.txt"
+      ],
+      "limitations": [
+        "Examined C notices explicitly GPLv3 or later while root text is AGPLv3.",
+        "Source reference and mathematical equivalence do not establish copied expression.",
+        "If expressive adaptation is confirmed, identify exact portions and applicable grant or obtain clarification/permission; no license for the entire LHM is inferred."
+      ],
+      "upstream_license_observation": {
+        "root_license_text": "AGPL-3.0",
+        "examined_C_files": "GPL-3.0-or-later"
+      }
+    },
+    {
+      "id": "ryzen-smu",
+      "relationship": "two shipped modules, one per exact kernel43/44",
+      "license_expression": "GPL-2.0-only",
+      "status": "existing-explicit-license-confirmed",
+      "copyright": "2020 Leonardo Gates",
+      "revision": "e12da12c14e24e1eb4a5aef8fc05339fd2744eca",
+      "source_files": [
+        "third_party/ryzen_smu/"
+      ],
+      "patches": [
+        "packaging/diagnostics/ryzen-smu-pinnacle-pm-trace.patch"
+      ],
+      "patch_state": "already applied; do not apply twice",
+      "notices": [
+        "components/ryzen_smu/COPYING.upstream",
+        "components/licenses/GPL-2.0-only.txt"
+      ]
+    },
+    {
+      "id": "it8665-wmi",
+      "relationship": "two shipped prebuilt modules for kernels43/44",
+      "license_expression": "GPL-2.0-only",
+      "status": "existing-source-SPDX-confirmed",
+      "copyright": null,
+      "source_files": [
+        "packaging/it8665/"
+      ],
+      "build_flag": "",
+      "notices": [
+        "components/licenses/GPL-2.0-only.txt"
+      ],
+      "note": "Existing GPL-2.0 marker normalizes to GPL-2.0-only; this registry invents no new copyright holder."
+    },
+    {
+      "id": "pinnacle-svi2",
+      "relationship": "two shipped prebuilt modules for kernels43/44",
+      "license_expression": "GPL-2.0-only",
+      "status": "existing-source-SPDX-confirmed",
+      "copyright": null,
+      "source_files": [
+        "docs/diagnostics/pinnacle-ridge/svi2/"
+      ],
+      "build_flag": "",
+      "notices": [
+        "components/licenses/GPL-2.0-only.txt"
+      ],
+      "note": "Existing GPL-2.0 marker normalizes to GPL-2.0-only; this registry invents no new copyright holder."
+    },
+    {
+      "id": "pinnacle-umc",
+      "relationship": "two shipped prebuilt modules for kernels43/44",
+      "license_expression": "GPL-2.0-only",
+      "status": "existing-source-SPDX-confirmed",
+      "copyright": null,
+      "source_files": [
+        "packaging/umc/"
+      ],
+      "build_flag": "LHM_UMC_PINNACLE_RESEARCH=1",
+      "notices": [
+        "components/licenses/GPL-2.0-only.txt"
+      ],
+      "note": "Existing GPL-2.0 marker normalizes to GPL-2.0-only; this registry invents no new copyright holder."
+    },
+    {
+      "id": "renoir-umc-dkms",
+      "relationship": "shipped DKMS source, not another prebuilt ELF",
+      "license_expression": "GPL-2.0-only",
+      "status": "existing-source-SPDX-confirmed",
+      "copyright": null,
+      "source_files": [
+        "packaging/umc/Makefile",
+        "packaging/umc/dkms.conf",
+        "packaging/umc/lhm_umc_word_probe.c",
+        "packaging/umc/snapshot.h"
+      ],
+      "build_flag": "LHM_UMC_RENOIR=1",
+      "notices": [
+        "components/licenses/GPL-2.0-only.txt"
+      ]
+    },
+    {
+      "id": "amdgpu-renoir-stapm",
+      "relationship": "one patched shipped AMDGPU module for kernel43 only",
+      "license_expression": "GPL-2.0-only AND MIT",
+      "status": "mixed-source-terms-confirmed",
+      "source": "Ubuntu linux-source-7.0.0 7.0.0-43.43",
+      "patches": [
+        "docs/diagnostics/renoir-q0/ubuntu-7.0.0-43.43-renoir-amdgpu-stock.patch",
+        "docs/diagnostics/renoir-q0/ubuntu-7.0.0-43.43-renoir-stapm.patch"
+      ],
+      "notices": [
+        "components/kernel/AMDGPU-NOTICES.txt",
+        "components/kernel/COPYING",
+        "components/kernel/LICENSES/preferred/MIT",
+        "components/kernel/LICENSES/exceptions/Linux-syscall-note",
+        "components/licenses/GPL-2.0-only.txt"
+      ],
+      "limitations": [
+        "No AMDGPU44 module shipped or qualified.",
+        "Full corresponding kernel source, patches, config/Module.symvers and compilation/install scripts must accompany the binary via the source artifact; links alone do not establish source delivery."
+      ],
+      "per_file_scope": "Preserve individual GPL/MIT alternatives, GPL-2.0-or-later tags and legacy notices; this summary does not relabel every source file."
+    },
+    {
+      "id": "linux-sign-file",
+      "relationship": "shipped user-space ELF built from exact Ubuntu43 kernel source",
+      "license_expression": "LGPL-2.1-or-later",
+      "status": "exact-source-prose-and-SPDX-agree",
+      "copyright": "2014-2016 Red Hat, Inc.; 2015 Intel Corporation; 2016 Hewlett Packard Enterprise Development LP",
+      "source_files": [
+        "scripts/sign-file.c",
+        "scripts/ssl-common.h"
+      ],
+      "notices": [
+        "components/sign-file/NOTICE.txt",
+        "components/licenses/LGPL-2.1-only.txt",
+        "components/licenses/GPL-2.0-only.txt"
+      ],
+      "limitations": [
+        "libcrypto.so.3 is an external dynamic dependency, not a bundled library."
+      ]
+    },
+    {
+      "id": "QtCore",
+      "relationship": "system-library/header dependency; no bundled shared object",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "actual installed public header SPDX",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright"
+      ]
+    },
+    {
+      "id": "QtGui",
+      "relationship": "system-library/header dependency; no bundled shared object",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "actual installed public header SPDX",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright"
+      ]
+    },
+    {
+      "id": "QtWidgets",
+      "relationship": "system-library/header dependency; no bundled shared object",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "actual installed public header SPDX",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright"
+      ]
+    },
+    {
+      "id": "QtDBus",
+      "relationship": "system-library/header dependency; no bundled shared object",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "actual installed public header SPDX",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright"
+      ]
+    },
+    {
+      "id": "QtConcurrent",
+      "relationship": "system-library/header dependency; no bundled shared object",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "actual installed public header SPDX",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright"
+      ]
+    },
+    {
+      "id": "QtSvg",
+      "relationship": "system-library/header dependency; no bundled shared object",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "actual installed public header SPDX",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright",
+        "components/system-notices/libqt6svg6.copyright"
+      ]
+    },
+    {
+      "id": "QtWaylandClient",
+      "relationship": "system-library/header dependency; no bundled shared object",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "actual installed public header SPDX",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright"
+      ]
+    },
+    {
+      "id": "QtTest",
+      "relationship": "external internal-test dependency; absent from public build and runtime payload",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "notices": [
+        "components/licenses/LGPL-3.0-only.txt",
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/qt6-base-dev.copyright"
+      ]
+    },
+    {
+      "id": "QtLinguistTools",
+      "relationship": "build tools; not shipped",
+      "license_expression": "LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "notices": [
+        "components/licenses/GPL-3.0-only.txt",
+        "components/licenses/Qt-GPL-exception-1.0.txt",
+        "components/system-notices/qt6-l10n-tools.copyright"
+      ]
+    },
+    {
+      "id": "QtTranslations-qtbase-en-de-ru",
+      "relationship": "SHIPPED merged into main ELF resources",
+      "license_expression": "LicenseRef-Qt-Commercial OR BSD-3-Clause",
+      "status": "exact-component-scope-documented",
+      "version": "6.10.2",
+      "basis": "exact official 6.10.2 translations CMake SBOM QT_COMMERCIAL_OR_BSD3 assignment; matching Qt CMake mapping; exact QM reproduction; broad package copyright metadata differs",
+      "notices": [
+        "QT-TRANSLATIONS-NOTICE.md",
+        "components/qttranslations/LICENSES/BSD-3-Clause.txt"
+      ],
+      "copyright": "The Qt Company Ltd. and contributors; distribution attribution lists 2017-2021",
+      "evidence": "Official exact6.10.2 CMake Translations SBOM assigns QT_COMMERCIAL_OR_BSD3, mapped by Qt6.10.2 to LicenseRef-Qt-Commercial OR BSD-3-Clause; en/ru/de/fr/es/zh_CN/ar input catalogs reproduced byte for byte. Broad distro GPL-with-exception metadata conflicts and is weaker than this specific mapping.",
+      "languages": [
+        "en",
+        "ru",
+        "de",
+        "fr",
+        "es",
+        "zh_CN",
+        "ar"
+      ],
+      "source_files": [
+        "docs/legal/components/qttranslations/translations/qtbase_de.ts",
+        "docs/legal/components/qttranslations/translations/qtbase_ru.ts",
+        "docs/legal/components/qttranslations/translations/qtbase_fr.ts",
+        "docs/legal/components/qttranslations/translations/qtbase_es.ts",
+        "docs/legal/components/qttranslations/translations/qtbase_zh_CN.ts",
+        "docs/legal/components/qttranslations/translations/qtbase_ar.ts",
+        "docs/legal/components/qttranslations/translations/qtbase_en.generated.ts"
+      ]
+    },
+    {
+      "id": "libsensors",
+      "relationship": "external dynamic library",
+      "license_expression": "LGPL-2.1-or-later",
+      "status": "exact-component-scope-documented",
+      "version": "3.6.2",
+      "notices": [
+        "components/licenses/LGPL-2.1-only.txt",
+        "components/system-notices/libsensors5.copyright"
+      ]
+    },
+    {
+      "id": "OpenSSL-libcrypto",
+      "relationship": "external dynamic library; pinned development headers/build input",
+      "license_expression": "Apache-2.0",
+      "status": "exact-component-scope-documented",
+      "version": "3.5.5-1ubuntu3.7",
+      "notices": [
+        "components/licenses/Apache-2.0.txt",
+        "components/system-notices/libssl3t64.copyright"
+      ]
+    },
+    {
+      "id": "Khronos-EGL",
+      "relationship": "compiled header declarations; external dlopen runtime provider",
+      "license_expression": "Apache-2.0",
+      "status": "exact-component-scope-documented",
+      "notices": [
+        "components/licenses/Apache-2.0.txt",
+        "components/system-notices/libegl-dev.copyright"
+      ]
+    },
+    {
+      "id": "Khronos-GLES2",
+      "relationship": "gl2.h MIT; gl2platform.h Apache2; transitive khrplatform.h MIT-style Materials grant",
+      "license_expression": "MIT AND Apache-2.0",
+      "status": "exact-component-scope-documented",
+      "notices": [
+        "components/khronos/GLES2-MIT-NOTICE.txt",
+        "components/khronos/KHRPLATFORM-NOTICE.txt",
+        "components/licenses/Apache-2.0.txt"
+      ]
+    },
+    {
+      "id": "glibc-libm-loader",
+      "relationship": "external OS libraries",
+      "license_expression": "LGPL-2.1-or-later",
+      "status": "exact-component-scope-documented",
+      "notices": [
+        "components/licenses/LGPL-2.1-only.txt",
+        "components/system-notices/libc6.copyright"
+      ],
+      "per_file_scope": "Preserve file-specific system distribution terms."
+    },
+    {
+      "id": "libstdc++-libgcc",
+      "relationship": "external compiler runtimes; header/template coverage governed by GCC exception",
+      "license_expression": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "status": "exact-component-scope-documented",
+      "notices": [
+        "components/licenses/GPL-3.0-only.txt",
+        "components/system-notices/libstdc++6.copyright"
+      ],
+      "per_file_scope": "Only runtime files covered by the actual GCC runtime exception; preserve full original distribution notice."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+[Unit]
+Description=Linux Hardware Monitor UMC timing snapshot
+Wants=systemd-udevd.service
+After=systemd-journald.service systemd-udevd.service systemd-udev-trigger.service
+Before=display-manager.service
+ConditionKernelVersion=7.0.0-43-generic
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/bin/udevadm wait --timeout=10 --initialized=yes /sys/devices/virtual/dmi/id
+ExecStartPre=/bin/sh -ec "echo 'c4af477fc29bc5f870d13e1a637b78e33ec31227fb8b50b602184a03022d5a87  /usr/local/libexec/linux-hw-monitor/umc/collect.py' | /usr/bin/sha256sum --strict --check -"
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/linux-hw-monitor/umc/collect.py /usr/local/libexec/linux-hw-monitor/umc/lhm_umc_word_probe.ko a8babe5a61aa3ca03ae19bc9850eb6d9378f840f79939349a227d857607d61c3
+RuntimeDirectory=lhm-umc
+RuntimeDirectoryMode=0755
+TimeoutStartSec=30s
+TimeoutStopSec=5s
+Restart=no
+
+User=root
+CapabilityBoundingSet=CAP_SYS_MODULE
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

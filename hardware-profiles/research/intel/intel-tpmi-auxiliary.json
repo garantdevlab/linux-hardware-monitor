@@ -1,0 +1,16 @@
+{
+  "profile_id": "intel-tpmi-auxiliary",
+  "schema_version": 1,
+  "type": "interface_research",
+  "qualification_version": 1,
+  "research": {
+    "status": "research_candidate",
+    "interface_type": "tpmi_auxiliary"
+  },
+  "evidence": [
+    {
+      "kind": "static_analysis",
+      "reference": "docs/reports/CPU-TELEMETRY-07-INTEL-LINUX-BACKEND.md"
+    }
+  ]
+}

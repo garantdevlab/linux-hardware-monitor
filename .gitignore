@@ -1,0 +1,32 @@
+# Out-of-source CMake builds and generated files
+/build*/
+/cmake-build*/
+/CMakeFiles/
+/CMakeCache.txt
+/Testing/
+/CTestTestfile.cmake
+/cmake_install.cmake
+/install_manifest.txt
+/compile_commands.json
+/build.ninja
+/.ninja_*
+/Makefile
+/CMakeUserPresets.json
+# Qt Creator local configuration
+*.user
+*.user.*
+*.autosave
+# Editor and temporary files
+*.swp
+*.swo
+*~
+*.tmp
+/core
+/core.*
+
+# Local regression suites, acceptance evidence and generated artifacts
+/.publication/
+/.internal/
+/tests/
+/fixtures/
+/artifacts/

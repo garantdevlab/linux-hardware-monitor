@@ -1,0 +1,91 @@
+#!/bin/sh
+set -eu
+
+root=${DPKG_ROOT:-}
+lhm_b350f_postinst "$1"
+lhm_pinnacle_postinst "$1"
+
+matches_asus() {
+    dmi=$root/sys/class/dmi/id
+    grep -Fqsx 'ASUSTeK COMPUTER INC.' "$dmi/board_vendor" &&
+        grep -Fqsx G713IC "$dmi/board_name" &&
+        grep -Fqsx G713IC.329 "$dmi/bios_version"
+}
+
+setup_umc_dkms() {
+    name=lhm-renoir-umc
+    version=1
+    [ -f "/usr/src/$name-$version/dkms.conf" ] || return 0
+    if ! command -v dkms >/dev/null 2>&1; then
+        umc_status dkms_unavailable "$(uname -r)"
+        echo 'LHM UMC: DKMS is unavailable. Install dkms before enabling the UMC snapshot.' >&2
+        return 0
+    fi
+    if [ -f /etc/dkms/no-autoinstall ]; then
+        umc_status dkms_autoinstall_disabled "$(uname -r)"
+        echo 'LHM UMC: DKMS autoinstall is disabled in /etc/dkms/no-autoinstall.' >&2
+        return 0
+    fi
+    if [ ! -L "/var/lib/dkms/$name/$version/source" ]; then
+        dkms add -m "$name" -v "$version" || return 1
+    fi
+    if [ ! -r "/lib/modules/$(uname -r)/build/Makefile" ]; then
+        umc_status kernel_headers_missing "$(uname -r)"
+        echo "LHM UMC: kernel headers are missing for $(uname -r); install linux-headers-$(uname -r), then run dkms autoinstall -k $(uname -r) and systemctl restart lhm-renoir-umc-snapshot.service." >&2
+    fi
+    for headers in /lib/modules/*/build/Makefile; do
+        [ -r "$headers" ] || continue
+        release=${headers#/lib/modules/}
+        release=${release%%/*}
+        if dkms status -m "$name" -v "$version" -k "$release" | grep -q ': installed'; then
+            continue
+        fi
+        result=0
+        dkms install -m "$name" -v "$version" -k "$release" || result=$?
+        case "$result" in
+            0) ;;
+            77) umc_status dkms_build_skipped "$release" ;;
+            *) umc_status dkms_build_failed "$release"
+               echo "LHM UMC: DKMS install failed for $release (exit $result)." >&2 ;;
+        esac
+    done
+}
+
+umc_status() {
+    # Do not report missing build prerequisites as a runtime failure if a usable
+    # module is already installed. The snapshot service verifies it independently.
+    if /usr/sbin/modinfo -k "$2" -n lhm_umc_renoir_probe >/dev/null 2>&1; then return 0; fi
+    /usr/bin/python3 -IB /usr/libexec/linux-hw-monitor/umc/availability.py --record "$1" --kernel "$2" ||
+        echo 'LHM UMC: could not record availability. See the service journal.' >&2
+}
+
+if ! matches_asus; then
+    lhm_ata_postinst "$1"
+    exit 0
+fi
+
+if [ "$1" = configure ] && [ -z "$root" ]; then
+    /usr/sbin/lhm-renoir-amdgpu-overlay enable-auto
+    setup_umc_dkms || echo 'LHM UMC: DKMS registration failed. Check dkms status.' >&2
+fi
+
+case "$1" in
+    configure|abort-upgrade|abort-deconfigure|abort-remove)
+        if [ -z "$root" ] && [ -d /run/systemd/system ]; then
+            systemctl --system daemon-reload
+        fi
+        for unit in lhm-renoir-umc-snapshot.service lhm-renoir-cpu-vid.service lhm-renoir-bclk.timer; do
+            [ -f "$root/usr/lib/systemd/system/$unit" ] || continue
+            if deb-systemd-helper --quiet was-enabled "$unit"; then
+                deb-systemd-helper enable "$unit" >/dev/null
+            else
+                deb-systemd-helper update-state "$unit" >/dev/null
+            fi
+            if [ -z "$root" ] && [ -d /run/systemd/system ]; then
+                deb-systemd-invoke start "$unit" ||
+                    echo "LHM: failed to start $unit. See journalctl -b -u $unit." >&2
+            fi
+        done
+        ;;
+esac
+lhm_ata_postinst "$1"

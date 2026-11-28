@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "profile_id": "gigabyte-b550-aorus-pro-v2-f18",
+  "type": "motherboard",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "board_vendor": "Gigabyte Technology Co., Ltd.",
+      "board_name": "B550 AORUS PRO V2"
+    }
+  },
+  "routes": [],
+  "sensors": [],
+  "evidence": [
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-EXPERIMENTAL-MODE-AND-HARDWARE-PROFILES.md"
+    }
+  ]
+}

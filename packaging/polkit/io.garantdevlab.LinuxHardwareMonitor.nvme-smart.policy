@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+                              "http://www.freedesktop.org/standards/Polkit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="io.garantdevlab.LinuxHardwareMonitor.nvme-smart">
+    <description>Read NVMe SMART logs</description>
+    <description xml:lang="ru">Чтение журналов NVMe SMART</description>
+    <description xml:lang="de">NVMe-SMART-Protokolle lesen</description>
+    <message>Administrator authentication is required to read NVMe SMART logs.</message>
+    <message xml:lang="ru">Для чтения журналов NVMe SMART требуется подтверждение администратора.</message>
+    <message xml:lang="de">Zum Lesen der NVMe-SMART-Protokolle ist eine Administrator-Authentifizierung erforderlich.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/linux-hw-monitor/lhm-nvme-smart-reference</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--read</annotate>
+  </action>
+</policyconfig>

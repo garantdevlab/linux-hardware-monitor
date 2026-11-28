@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "profile_id": "asus-g713ic-329",
+  "type": "motherboard",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "board_vendor": "ASUSTeK COMPUTER INC.",
+      "board_name": "G713IC"
+    }
+  },
+  "routes": [],
+  "sensors": [],
+  "evidence": [
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-EXPERIMENTAL-MODE-AND-HARDWARE-PROFILES.md"
+    }
+  ]
+}

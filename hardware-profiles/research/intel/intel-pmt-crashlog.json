@@ -1,0 +1,16 @@
+{
+  "profile_id": "intel-pmt-crashlog",
+  "schema_version": 1,
+  "type": "interface_research",
+  "qualification_version": 1,
+  "research": {
+    "status": "research_candidate",
+    "interface_type": "pmt_sysfs_crashlog"
+  },
+  "evidence": [
+    {
+      "kind": "linux_abi",
+      "reference": "docs/reports/CPU-TELEMETRY-07-INTEL-LINUX-BACKEND.md"
+    }
+  ]
+}

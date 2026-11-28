@@ -1,0 +1,159 @@
+--- a/drivers/gpu/drm/amd/pm/inc/amdgpu_dpm.h
++++ b/drivers/gpu/drm/amd/pm/inc/amdgpu_dpm.h
+@@ -337,7 +337,7 @@
+ u64 amdgpu_renoir_q0_sequence(struct amdgpu_device *adev);
+ u64 amdgpu_renoir_q0_publish(struct amdgpu_device *adev, u64 generation,
+ 			    int reset_counter, u64 monotonic_ns, u64 boottime_ns,
+-			    u16 vdd_tdc, u16 soc_tdc);
++			    u16 vdd_tdc, u16 soc_tdc, u16 stapm_current, u16 stapm_original);
+ 
+ struct amdgpu_pm {
+ 	struct mutex		mutex;
+--- a/drivers/gpu/drm/amd/pm/inc/amdgpu_pm.h
++++ b/drivers/gpu/drm/amd/pm/inc/amdgpu_pm.h
+@@ -75,6 +75,7 @@
+ 	device_attr_id__apu_thermal_cap,
+ 	device_attr_id__gpu_metrics,
+ 	device_attr_id__renoir_tdc_snapshot,
++	device_attr_id__renoir_stapm_snapshot,
+ 	device_attr_id__smartshift_apu_power,
+ 	device_attr_id__smartshift_dgpu_power,
+ 	device_attr_id__smartshift_bias,
+--- a/drivers/gpu/drm/amd/pm/amdgpu_pm.c
++++ b/drivers/gpu/drm/amd/pm/amdgpu_pm.c
+@@ -1776,9 +1776,11 @@
+ 	return size;
+ }
+ 
+-static char *lhm_renoir_build = "ubuntu-7.0.0-43.43-amdgpu-renoir-tdc.1";
++#define LHM_RENOIR_BUILD "ubuntu-7.0.0-43.43-amdgpu-renoir-stapm.1"
++static char *lhm_renoir_build = LHM_RENOIR_BUILD;
+ module_param(lhm_renoir_build, charp, 0444);
+-MODULE_PARM_DESC(lhm_renoir_build, "Build identity of the optional Renoir TDC module");
++MODULE_PARM_DESC(lhm_renoir_build, "Build identity of the optional Renoir snapshot module");
++MODULE_INFO(lhm_renoir_build, LHM_RENOIR_BUILD);
+ 
+ /* The TDC snapshot reader takes no runtime-PM reference. */
+ bool amdgpu_renoir_q0_supported(struct amdgpu_device *adev)
+@@ -1815,6 +1817,7 @@
+ 	u64 boottime_ns;
+ 	int reset_counter;
+ 	u16 vdd_tdc, soc_tdc;
++	u16 stapm_current, stapm_original;
+ };
+ 
+ static DEFINE_SPINLOCK(renoir_q0_lock);
+@@ -1862,7 +1865,7 @@
+ 
+ u64 amdgpu_renoir_q0_publish(struct amdgpu_device *adev, u64 generation,
+ 			    int reset_counter, u64 monotonic_ns, u64 boottime_ns,
+-			    u16 vdd_tdc, u16 soc_tdc)
++			    u16 vdd_tdc, u16 soc_tdc, u16 stapm_current, u16 stapm_original)
+ {
+ 	u64 sequence = 0;
+ 
+@@ -1875,14 +1878,14 @@
+ 		renoir_q0.boottime_ns = boottime_ns;
+ 		renoir_q0.vdd_tdc = vdd_tdc;
+ 		renoir_q0.soc_tdc = soc_tdc;
++		renoir_q0.stapm_current = stapm_current;
++		renoir_q0.stapm_original = stapm_original;
+ 	}
+ 	spin_unlock(&renoir_q0_lock);
+ 	return sequence;
+ }
+ 
+-static ssize_t amdgpu_get_renoir_tdc_snapshot(struct device *dev,
+-					   struct device_attribute *attr,
+-					   char *buf)
++static ssize_t amdgpu_get_renoir_q0_snapshot(struct device *dev, char *buf, bool stapm)
+ {
+ 	struct drm_device *ddev = dev_get_drvdata(dev);
+ 	struct amdgpu_device *adev = drm_to_adev(ddev);
+@@ -1909,12 +1912,25 @@
+ 	if (!ret)
+ 		ret = sysfs_emit(buf, "1 %llu %llu %llu %llu %u %u\n",
+ 				 frame.generation, frame.sequence, frame.monotonic_ns,
+-				 frame.boottime_ns, frame.vdd_tdc, frame.soc_tdc);
++				 frame.boottime_ns, stapm ? frame.stapm_current : frame.vdd_tdc,
++				 stapm ? frame.stapm_original : frame.soc_tdc);
+ 
+ 	drm_dev_exit(idx);
+ 	return ret;
+ }
+ 
++static ssize_t amdgpu_get_renoir_tdc_snapshot(struct device *dev,
++					     struct device_attribute *attr, char *buf)
++{
++	return amdgpu_get_renoir_q0_snapshot(dev, buf, false);
++}
++
++static ssize_t amdgpu_get_renoir_stapm_snapshot(struct device *dev,
++					       struct device_attribute *attr, char *buf)
++{
++	return amdgpu_get_renoir_q0_snapshot(dev, buf, true);
++}
++
+ static int amdgpu_show_powershift_percent(struct device *dev,
+ 					char *buf, enum amd_pp_sensors sensor)
+ {
+@@ -2733,6 +2749,7 @@
+ 	AMDGPU_DEVICE_ATTR_RW(apu_thermal_cap,				ATTR_FLAG_BASIC|ATTR_FLAG_ONEVF),
+ 	AMDGPU_DEVICE_ATTR_RO(gpu_metrics,				ATTR_FLAG_BASIC|ATTR_FLAG_ONEVF),
+ 	AMDGPU_DEVICE_ATTR_RO(renoir_tdc_snapshot,			ATTR_FLAG_BASIC),
++	AMDGPU_DEVICE_ATTR_RO(renoir_stapm_snapshot,			ATTR_FLAG_BASIC),
+ 	AMDGPU_DEVICE_ATTR_RO(smartshift_apu_power,			ATTR_FLAG_BASIC,
+ 			      .attr_update = ss_power_attr_update),
+ 	AMDGPU_DEVICE_ATTR_RO(smartshift_dgpu_power,			ATTR_FLAG_BASIC,
+@@ -2814,7 +2831,7 @@
+ 			dev_attr->attr.mode &= ~S_IWUGO;
+ 			dev_attr->store = NULL;
+ 		}
+-	} else if (DEVICE_ATTR_IS(renoir_tdc_snapshot)) {
++	} else if (DEVICE_ATTR_IS(renoir_tdc_snapshot) || DEVICE_ATTR_IS(renoir_stapm_snapshot)) {
+ 		if (!amdgpu_renoir_q0_supported(adev))
+ 			*states = ATTR_STATE_UNSUPPORTED;
+ 	} else if (DEVICE_ATTR_IS(gpu_metrics)) {
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.c
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.c
+@@ -41,6 +41,8 @@
+ 	static_assert(offsetof(SmuMetrics_t, member) == (offset));	\
+ 	static_assert(__same_type(((SmuMetrics_t *)0)->member, u16))
+ 
++CHECK_Q0_FIELD(StapmOriginalLimit, 0x80);
++CHECK_Q0_FIELD(StapmCurrentLimit, 0x82);
+ CHECK_Q0_FIELD(VddTdcValue, 0x88);
+ CHECK_Q0_FIELD(SocTdcValue, 0x8a);
+ CHECK_Q0_FIELD(VddEdcValue, 0x8c);
+@@ -1498,7 +1500,8 @@
+ 	if (publish)
+ 		sequence = amdgpu_renoir_q0_publish(adev, generation, reset_counter,
+ 						    monotonic_ns, gpu_metrics->system_clock_counter,
+-						    metrics.VddTdcValue, metrics.SocTdcValue);
++						    metrics.VddTdcValue, metrics.SocTdcValue,
++						    metrics.StapmCurrentLimit, metrics.StapmOriginalLimit);
+ 
+ 	*table = (void *)gpu_metrics;
+ 
+--- /dev/null
++++ b/Documentation/ABI/testing/sysfs-driver-amdgpu-renoir-stapm
+@@ -0,0 +1,19 @@
++What:		/sys/bus/pci/devices/<BDF>/renoir_stapm_snapshot
++Date:		November 2026
++Description:
++		Read-only companion to renoir_tdc_snapshot on the qualified
++		ASUS G713IC Renoir iGPU (BIOS G713IC.329, SMC 55.75.0).
++		ABI 1 emits unsigned decimal integers separated by single spaces
++		and terminated by LF:
++
++		  1 generation sequence monotonic_ns system_clock_counter stapm_current_limit_w stapm_original_limit_w
++
++		The last two fields are the unmodified uint16 words
++		StapmCurrentLimit and StapmOriginalLimit from SmuMetrics_t, in
++		whole watts. No sentinel interpretation is defined by this ABI.
++		The pair is published together with TDC under the same lock,
++		from the same successful CPU copy. Compare all four identity
++		fields when combining separately read attributes. Timestamp
++		semantics, lifecycle and availability are the same as for
++		renoir_tdc_snapshot. Reading this file does not request an SMU
++		transfer or wake the device.

@@ -1,0 +1,58 @@
+[
+  {
+    "language": "de",
+    "source": "translations/qtbase_de.ts",
+    "source_sha256": "0a17d47dd604818f0b68f91be8026acc8380c93f66befd361e803d44f98cc1b3",
+    "qm_sha256": "9cb5504dee6ef0d4d4be8ba2e34ba8294018a9e0ec810ceaf5e973d57a283434",
+    "installed_qm_sha256": "9cb5504dee6ef0d4d4be8ba2e34ba8294018a9e0ec810ceaf5e973d57a283434",
+    "exact_match": true
+  },
+  {
+    "language": "ru",
+    "source": "translations/qtbase_ru.ts",
+    "source_sha256": "0daef5edb8f40287917370f0d0113b9e5987daea6bace45a263aa7c3dce8a41b",
+    "qm_sha256": "3da6605668f9178d11a838c4515478084dcfb4f9cf22f99d7a92b492db9c224b",
+    "installed_qm_sha256": "3da6605668f9178d11a838c4515478084dcfb4f9cf22f99d7a92b492db9c224b",
+    "exact_match": true
+  },
+  {
+    "language": "en",
+    "source": "translations/qtbase_en.generated.ts",
+    "source_sha256": "51d1caff94613ae160fa5b6a4ec8d485a4293e0e02034c697f59aedbf9f98122",
+    "qm_sha256": "494ac9a2b2cb2fdeced353f4a9f898ed8dcf616e9bc667438c62681e3f7f79cf",
+    "installed_qm_sha256": "494ac9a2b2cb2fdeced353f4a9f898ed8dcf616e9bc667438c62681e3f7f79cf",
+    "exact_match": true
+  },
+  {
+    "language": "fr",
+    "source": "translations/qtbase_fr.ts",
+    "source_sha256": "ac94190645f4f61e73f6330de7e91e50254a7a85aebb84bd45884fdfef140079",
+    "qm_sha256": "314243a55c32679ad473fdfe48dc7d66e973ad0fc8bf2164480c58dddb50c1a7",
+    "installed_qm_sha256": "314243a55c32679ad473fdfe48dc7d66e973ad0fc8bf2164480c58dddb50c1a7",
+    "exact_match": true
+  },
+  {
+    "language": "es",
+    "source": "translations/qtbase_es.ts",
+    "source_sha256": "cbba11fe55472d43c8f5489e56d1c23d7984ff3d340bf2926fbda8a542b03cce",
+    "qm_sha256": "4ffda56ba3bb5414ab0482d1dde64a6f226e3488f6b7f3f11a150e01f53fa4c8",
+    "installed_qm_sha256": "4ffda56ba3bb5414ab0482d1dde64a6f226e3488f6b7f3f11a150e01f53fa4c8",
+    "exact_match": true
+  },
+  {
+    "language": "zh_CN",
+    "source": "translations/qtbase_zh_CN.ts",
+    "source_sha256": "e63a70eedd900438ec1c63877c525bcda5c8292803bf0e228995de09fb9ddeb7",
+    "qm_sha256": "0481a9b92a6f0578400e960a7d5ee70217a6a450eaf7f98b7d32b8dbd0d58616",
+    "installed_qm_sha256": "0481a9b92a6f0578400e960a7d5ee70217a6a450eaf7f98b7d32b8dbd0d58616",
+    "exact_match": true
+  },
+  {
+    "language": "ar",
+    "source": "translations/qtbase_ar.ts",
+    "source_sha256": "9cc7598dcbb8725845ccf9de32eee5207890b89b7021b24a09b614710e15fab7",
+    "qm_sha256": "e03fe68d83201543698fd7fe267dd5dfc5bfd195147e74ff2f19ac3491401263",
+    "installed_qm_sha256": "e03fe68d83201543698fd7fe267dd5dfc5bfd195147e74ff2f19ac3491401263",
+    "exact_match": true
+  }
+]

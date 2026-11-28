@@ -1,0 +1,29 @@
+[Unit]
+Description=Linux Hardware Monitor Renoir bus clock snapshot
+ConditionKernelVersion=7.0.0-43-generic
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/grep -Fxq "Ubuntu 7.0.0-43.43-generic 7.0.14" /proc/version_signature
+ExecCondition=/usr/bin/grep -Fxq "ASUSTeK COMPUTER INC." /sys/class/dmi/id/board_vendor
+ExecCondition=/usr/bin/grep -Fxq G713IC /sys/class/dmi/id/board_name
+ExecCondition=/usr/bin/grep -Fxq G713IC.329 /sys/class/dmi/id/bios_version
+ExecCondition=/usr/bin/grep -Fq "AMD Ryzen 7 4800H with Radeon Graphics" /proc/cpuinfo
+ExecStart=/usr/libexec/linux-hw-monitor/renoir/lhm-fch-read --publish-renoir
+RuntimeDirectory=lhm-renoir-bclk
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=3s
+
+User=root
+CapabilityBoundingSet=CAP_SYS_RAWIO
+DevicePolicy=closed
+DeviceAllow=/dev/mem r
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0

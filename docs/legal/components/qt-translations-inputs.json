@@ -1,0 +1,24 @@
+{
+  "package": "qt6-translations-l10n",
+  "version": "6.10.2-1",
+  "inputs": [
+    {
+      "path": "/usr/share/qt6/translations/qtbase_en.qm",
+      "bytes": 33,
+      "sha256": "494ac9a2b2cb2fdeced353f4a9f898ed8dcf616e9bc667438c62681e3f7f79cf",
+      "merged_output": "lhm_en.qm"
+    },
+    {
+      "path": "/usr/share/qt6/translations/qtbase_de.qm",
+      "bytes": 223404,
+      "sha256": "9cb5504dee6ef0d4d4be8ba2e34ba8294018a9e0ec810ceaf5e973d57a283434",
+      "merged_output": "lhm_de.qm"
+    },
+    {
+      "path": "/usr/share/qt6/translations/qtbase_ru.qm",
+      "bytes": 203767,
+      "sha256": "3da6605668f9178d11a838c4515478084dcfb4f9cf22f99d7a92b492db9c224b",
+      "merged_output": "lhm_ru.qm"
+    }
+  ]
+}

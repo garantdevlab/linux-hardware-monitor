@@ -1,0 +1,33 @@
+[Unit]
+Description=Linux Hardware Monitor experimental Pinnacle Ridge power telemetry
+Wants=modprobe@msr.service
+After=systemd-modules-load.service modprobe@msr.service
+
+[Service]
+Type=exec
+ExecCondition=/usr/bin/grep -Fxq "ROG STRIX B350-F GAMING" /sys/class/dmi/id/board_name
+ExecCondition=/usr/bin/grep -Fxq 6203 /sys/class/dmi/id/bios_version
+ExecStart=/usr/libexec/linux-hw-monitor/lhm-hardware-diagnostics --privileged --serve-pinnacle-power
+RuntimeDirectory=lhm-pinnacle-power
+RuntimeDirectoryMode=0755
+Restart=on-failure
+RestartSec=4s
+RestartPreventExitStatus=2
+SuccessExitStatus=143
+KillMode=mixed
+TimeoutStopSec=35s
+User=root
+CapabilityBoundingSet=CAP_SYS_MODULE CAP_SYS_RAWIO CAP_PERFMON
+DevicePolicy=closed
+DeviceAllow=char-cpu/msr r
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

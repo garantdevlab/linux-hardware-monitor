@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "profile_id": "gigabyte-b550-aorus-pro-v2-f18-vermeer",
+  "type": "assembly",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "bios_version": "F18"
+    }
+  },
+  "routes": [
+    {
+      "transport": "rsmu_frame",
+      "decoder": "vermeer_pm_00380805",
+      "abi_version": 1
+    },
+    {
+      "transport": "cpu_vid_cache",
+      "decoder": "vermeer_vid_v1",
+      "abi_version": 1
+    },
+    {
+      "transport": "umc_snapshot",
+      "decoder": "vermeer_umc_v3",
+      "abi_version": 3
+    },
+    {
+      "transport": "rapl_ipc",
+      "decoder": "rapl_ipc_v1",
+      "abi_version": 1
+    },
+    {
+      "transport": "powercap",
+      "decoder": "linux_powercap_v1",
+      "abi_version": 1
+    },
+    {
+      "transport": "perf",
+      "decoder": "linux_perf_rapl_v1",
+      "abi_version": 1
+    }
+  ],
+  "sensors": [
+    {
+      "id": "rsmu_pm",
+      "transport": "rsmu_frame",
+      "qualification": "standard",
+      "unit": "mixed",
+      "scope": "multiple"
+    },
+    {
+      "id": "cpu_vid",
+      "transport": "cpu_vid_cache",
+      "qualification": "standard",
+      "unit": "volts",
+      "scope": "multiple"
+    },
+    {
+      "id": "umc_timings",
+      "transport": "umc_snapshot",
+      "qualification": "standard",
+      "unit": "cycles",
+      "scope": "device"
+    },
+    {
+      "id": "rapl_power",
+      "transport": "rapl_ipc",
+      "qualification": "standard",
+      "unit": "watts",
+      "scope": "package"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "archived_replay",
+      "reference": "docs/reports/CPU-TELEMETRY-02-REGRESSION-BASELINE.md"
+    },
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-EXPERIMENTAL-MODE-AND-HARDWARE-PROFILES.md"
+    },
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-CORE-VIDS-HWINFO-AUDIT.md"
+    },
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/STAGE-5.7-AMD-UMC-DDR4-IPC-INTEGRATION.md"
+    }
+  ],
+  "components": [
+    "amd-vermeer-19h-21h",
+    "gigabyte-b550-aorus-pro-v2-f18",
+    "vermeer-ddr4-umc-snapshot"
+  ],
+  "payload": {
+    "pm_id": "0x00380805",
+    "format_revision": 1,
+    "payload_bytes": 2288
+  }
+}

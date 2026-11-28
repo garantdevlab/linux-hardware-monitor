@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "license_expression": "CC-BY-4.0",
+  "copyright": "2026 Garant DevLab (to the extent applicable rights are held)",
+  "grant": true,
+  "images": [
+    {
+      "path": "src/resources/chevron_down.svg",
+      "sha256": "17fe5cc4aaf3325643ee02efd58b5574f44653319850dbecc764d7207c77f343",
+      "bytes": 546,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/error.png",
+      "sha256": "2747902758d90da58068835cc06c6a97e8ed0fff057f8923d9f0dffbc6a8cf57",
+      "bytes": 613916,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/more_vertical.svg",
+      "sha256": "3530cdfeb071ead7da8af7379dcc970104517cc3e0f1c569efee17eb55ed9124",
+      "bytes": 461,
+      "embedded_in_application": false
+    },
+    {
+      "path": "src/resources/sensor_bus.png",
+      "sha256": "f66d332539f500de557fdbbc3dbe386e30f37dc777367100893f6a31894730af",
+      "bytes": 450809,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_current.png",
+      "sha256": "9d2b30da4442bf5dc09276d7c59afc6ba7a3fb3befa7969cb3813c74458746f2",
+      "bytes": 512548,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_fan.png",
+      "sha256": "d797cc21367a1b3626b03fcdcea4177ecb5112af88d9ffd26e51b10f47f31679",
+      "bytes": 509121,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_frequency.png",
+      "sha256": "2771161a3a869e700f64749917ef6e7d00173e17453eccbb0b3e035d01ae6989",
+      "bytes": 508709,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_humidity.png",
+      "sha256": "3597da1d6f58a0bb3bfc7f9d2a304cfc9772e8ae077d9aabf0e6b96e42edd635",
+      "bytes": 41505,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_information.png",
+      "sha256": "c6b3d721d2b95600f0d0f1489645697c4bb1a15e6f4895b7e7afc007a402e2c3",
+      "bytes": 52828,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_memory.png",
+      "sha256": "ad317f3d9b398de4ecc9bf3420b9aa08e76ce89bc2d37155b06f5c06e890df0a",
+      "bytes": 41840,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_memory_timings.png",
+      "sha256": "a8aa53f3caf1ba8b543abf6964bbfb0d670bd440b835572f8d87cfb229c0babb",
+      "bytes": 61299,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_performance.png",
+      "sha256": "56d25e7103f5bb6989ba917b4e5e3fa86567ef2510f2a4bf88344a293124e024",
+      "bytes": 56805,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_power.png",
+      "sha256": "160784328c388a908777976e8dad59ae95249f4036a7968e3e79c64a2fd6df6c",
+      "bytes": 21002,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_storage_io.png",
+      "sha256": "022b46b60ab759b03fa68fdc97af71a1d375aaab2613d39c6c12a6eca522156c",
+      "bytes": 53298,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_storage_smart.png",
+      "sha256": "579ac636a1a236a7f04e56e6eea2c7edc857f72eacf87c1034f6c5a6daf01900",
+      "bytes": 67023,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_temperature.png",
+      "sha256": "9a73519d877fbf0cca8a0f07357908c7bb7c6fc85710e7b520dddc82be7a5895",
+      "bytes": 33086,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_utilization.png",
+      "sha256": "04d0ec61d708502436ea38d754b36f6751478a86e2d60f7f57d0865124159395",
+      "bytes": 33019,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/sensor_voltage.png",
+      "sha256": "702212bf50c66fd9537c7e765acfddc786fd78407db18ad644096d05ee4890e8",
+      "bytes": 75930,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/settings_check.svg",
+      "sha256": "4f4d011f7f06b09e64619be5d7e4e21cf397bad9d0ac64320498f4a0f5a90c04",
+      "bytes": 204,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/star.png",
+      "sha256": "33e96228fc8a3b6e84d904c39c5217bd582f9682ae58f32a00be2ee76e397e7a",
+      "bytes": 44568,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_auto_layout.svg",
+      "sha256": "e7f7a147eb83454e8aa42179d5dde342fdea3252685eb238c952b548c2447601",
+      "bytes": 1511,
+      "embedded_in_application": false
+    },
+    {
+      "path": "src/resources/ui_charts.svg",
+      "sha256": "55cce29d353605159c4391673561bdf5fb8ce158c7d6cb07423738b91c29f3a3",
+      "bytes": 1353,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_circular_indicator.svg",
+      "sha256": "787506244ff2f1018124425b94774e9f782eee5d1720a518aa75bc1478e3e635",
+      "bytes": 427,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_grid.svg",
+      "sha256": "58ea6fd546f382111c45af1bca74178ab50fdb2e27b07b23b45464bc4b552b9d",
+      "bytes": 2585,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_heat_map.svg",
+      "sha256": "ba67eda648a8613889d712bbd2cc1d6be0836d1827276958ab30c35967548968",
+      "bytes": 317,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_indicator_bar.svg",
+      "sha256": "ddd34ce96889df15270bda46f3a89216a5d2299ca5e75e8cbd091ee1bbc68f2a",
+      "bytes": 303,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_monitor.svg",
+      "sha256": "bddd14cab55bc3034202e1c4be71802cabb5ab096d6182a666576b929e60f0e4",
+      "bytes": 1965,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_sensors.svg",
+      "sha256": "75e9218d686a2257589c2ecf941092174fbb6974c141436d3a2da7bcdc64d90b",
+      "bytes": 1727,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_settings.svg",
+      "sha256": "b47ed91bc359ba0efa208b9747e12a71cca3c7b64a6f542f39f991b6298bc9e9",
+      "bytes": 1828,
+      "embedded_in_application": false
+    },
+    {
+      "path": "src/resources/ui_speedometer.svg",
+      "sha256": "cde54385f58b032cbf66d4d4693034777856661fa5441ea86d3891d536baf0ad",
+      "bytes": 347,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/ui_tiles.svg",
+      "sha256": "6234a30df01244b88b44ea4ea209b49fd101c52f9de76967b1f6eb7332c9d41d",
+      "bytes": 2553,
+      "embedded_in_application": true
+    },
+    {
+      "path": "src/resources/app_icon.png",
+      "sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "bytes": 572071,
+      "embedded_in_application": false,
+      "provenance": "Author-provided existing artwork; reused at the author's request; generation session/date/input references not documented",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": true
+    },
+    {
+      "path": "src/resources/app_preview.png",
+      "sha256": "730215f4e93b95128bc00d426fc60ad55baccd195f7d9eb1e2cdc87a45f51ac6",
+      "bytes": 1202385,
+      "embedded_in_application": false,
+      "provenance": "Author-provided existing artwork; reused at the author's request; generation session/date/input references not documented",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": true
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-16.png",
+      "sha256": "7f3e26afb8362efc7709148b44bf6eefdf7677b6ea201345aecb7f41ce03ae2d",
+      "bytes": 724,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/16x16/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-24.png",
+      "sha256": "05cc9d0cbcb2bf76827356abe8448cb44439768f6ed5ebd1dfc8d53c023d1ceb",
+      "bytes": 1293,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/24x24/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-32.png",
+      "sha256": "70a700a495a080d1f6a81c0b8577b5f04a50743efb2a9e272243988c6c53f97a",
+      "bytes": 1926,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/32x32/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-48.png",
+      "sha256": "20c70b84bd8861bbced84c4f6473b2e8f15b211c6b01516cecebfe65aac21fd5",
+      "bytes": 3394,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/48x48/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-64.png",
+      "sha256": "9b4865c41a8bbf6e1735fa7560a0fc7070cee252132c015823a3a4c5a8177d36",
+      "bytes": 5390,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/64x64/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-128.png",
+      "sha256": "47d3a49f2d381278bed5e4abd473cf88eb8bf0eb1202dfc931e3a4154c74351d",
+      "bytes": 16184,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/128x128/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-256.png",
+      "sha256": "40b2c1b4eaf3bf0f62c158d80101787ba1cd23e4e1b1b0a1e3b384642cd3f933",
+      "bytes": 49852,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/256x256/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/app-icons/linux-hardware-monitor-512.png",
+      "sha256": "0d84ce3ce7e6b475ff075bda42749f24aa831fcea3d1a0a6bfbd58fba78b91aa",
+      "bytes": 155036,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_icon.png",
+      "derived_from_sha256": "f6bc24b8792c5781b10c865eb83f2e011e4cb18a99b8538ef9bdef9c2132a3cf",
+      "modifications": "Proportional Lanczos scaling on a transparent square canvas; explicit sRGB PNG metadata",
+      "generator": "packaging/generate-app-artwork.py",
+      "installed_path": "usr/share/icons/hicolor/512x512/apps/linux-hardware-monitor.png"
+    },
+    {
+      "path": "src/resources/startup/app-preview.png",
+      "sha256": "fa242b7ecacf5f696a774b0faeb025563592a3e07c0fd68b8c11c6a1371ef8dc",
+      "bytes": 1099778,
+      "embedded_in_application": true,
+      "provenance": "Derived from author-provided existing artwork using the recorded generator",
+      "license": "CC-BY-4.0",
+      "attribution": "Garant DevLab",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "grant": true,
+      "original_artwork": false,
+      "derived_from": "src/resources/app_preview.png",
+      "derived_from_sha256": "730215f4e93b95128bc00d426fc60ad55baccd195f7d9eb1e2cdc87a45f51ac6",
+      "modifications": "RGBA conversion and explicit sRGB PNG metadata; original 1280 x 960 dimensions preserved",
+      "generator": "packaging/generate-app-artwork.py"
+    }
+  ],
+  "attribution": "Garant DevLab",
+  "provenance": "Original 31 icons: Generated with ChatGPT, author-confirmed. Application icon and splash: author-provided existing artwork; detailed provenance and derivation are recorded per file.",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "legal_code_url": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+  "license_scope": "Exactly the 42 image files listed: 33 original artworks (31 existing icons plus the application icon and splash) and nine derived PNG files; no other resources or third-party material.",
+  "image_file_count": 42,
+  "original_artwork_count": 33,
+  "derived_file_count": 9
+}

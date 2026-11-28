@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "components": [
+    {
+      "id": "QtCore",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "system-library/header dependency; no bundled shared object",
+      "basis": "actual installed public header SPDX"
+    },
+    {
+      "id": "QtGui",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "system-library/header dependency; no bundled shared object",
+      "basis": "actual installed public header SPDX"
+    },
+    {
+      "id": "QtWidgets",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "system-library/header dependency; no bundled shared object",
+      "basis": "actual installed public header SPDX"
+    },
+    {
+      "id": "QtDBus",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "system-library/header dependency; no bundled shared object",
+      "basis": "actual installed public header SPDX"
+    },
+    {
+      "id": "QtConcurrent",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "system-library/header dependency; no bundled shared object",
+      "basis": "actual installed public header SPDX"
+    },
+    {
+      "id": "QtSvg",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "system-library/header dependency; no bundled shared object",
+      "basis": "actual installed public header SPDX"
+    },
+    {
+      "id": "QtWaylandClient",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "system-library/header dependency; no bundled shared object",
+      "basis": "actual installed public header SPDX"
+    },
+    {
+      "id": "QtTest",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "disposition": "external internal-test dependency; absent from public build and runtime payload"
+    },
+    {
+      "id": "QtLinguistTools",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0",
+      "disposition": "build tools; not shipped"
+    },
+    {
+      "id": "QtTranslations-qtbase-en-de-ru",
+      "version": "6.10.2",
+      "license_expression": "LicenseRef-Qt-Commercial OR BSD-3-Clause",
+      "disposition": "SHIPPED merged into main ELF resources",
+      "basis": "exact official 6.10.2 translations CMake SBOM QT_COMMERCIAL_OR_BSD3 assignment; matching Qt CMake mapping; exact QM reproduction; broad package copyright metadata differs"
+    },
+    {
+      "id": "libsensors",
+      "version": "3.6.2",
+      "license_expression": "LGPL-2.1-or-later",
+      "disposition": "external dynamic library"
+    },
+    {
+      "id": "OpenSSL-libcrypto",
+      "version": "3.5.5-1ubuntu3.7",
+      "license_expression": "Apache-2.0",
+      "disposition": "external dynamic library; pinned development headers/build input"
+    },
+    {
+      "id": "Khronos-EGL",
+      "license_expression": "Apache-2.0",
+      "disposition": "compiled header declarations; external dlopen runtime provider"
+    },
+    {
+      "id": "Khronos-GLES2",
+      "license_expression": "MIT AND Apache-2.0",
+      "disposition": "gl2.h MIT; gl2platform.h Apache2; transitive khrplatform.h MIT-style Materials grant"
+    },
+    {
+      "id": "glibc-libm-loader",
+      "license_expression": "LGPL-2.1-or-later; preserve per-file system distribution terms",
+      "disposition": "external OS libraries"
+    },
+    {
+      "id": "libstdc++-libgcc",
+      "license_expression": "GPL-3.0-or-later WITH GCC-exception-3.1 (covered runtime files)",
+      "disposition": "external compiler runtimes; header/template coverage governed by GCC exception"
+    },
+    {
+      "id": "NVIDIA-driver-libraries",
+      "license_expression": "proprietary system vendor terms; see separate NVIDIA audit",
+      "disposition": "dlopen external libraries, not bundled"
+    }
+  ]
+}

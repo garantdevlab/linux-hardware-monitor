@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "format_revision": 1,
+  "key": {
+    "family": 23,
+    "model": 96,
+    "abi": "hwinfo_snapshot",
+    "pm_id": "0x00370005"
+  },
+  "length": {
+    "minimum_bytes": 2212,
+    "exact_bytes": null
+  },
+  "fields": {
+    "cpu_ppt": {
+      "offset_bytes": 152,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "cpu_ppt_percent_denominator": {
+      "offset_bytes": 24,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "stapm": {
+      "offset_bytes": 4,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "stapm_limit": {
+      "offset_bytes": 0,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "ppt_fast": {
+      "offset_bytes": 12,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "ppt_fast_limit": {
+      "offset_bytes": 8,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "ppt_slow": {
+      "offset_bytes": 20,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "ppt_slow_limit": {
+      "offset_bytes": 16,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "tdc": {
+      "offset_bytes": 36,
+      "encoding": "float32_le",
+      "unit": "amperes",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "tdc_limit": {
+      "offset_bytes": 32,
+      "encoding": "float32_le",
+      "unit": "amperes",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "edc": {
+      "offset_bytes": 52,
+      "encoding": "float32_le",
+      "unit": "amperes",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "edc_limit": {
+      "offset_bytes": 48,
+      "encoding": "float32_le",
+      "unit": "amperes",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "thermal_limit": {
+      "offset_bytes": 64,
+      "encoding": "float32_le",
+      "unit": "celsius",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 200,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "temperature_cpu_core_max": {
+      "offset_bytes": 68,
+      "encoding": "float32_le",
+      "unit": "celsius",
+      "qualification": "confirmed",
+      "min": -100,
+      "max": 200,
+      "reject_subnormal": true
+    },
+    "temperature_gfx_max": {
+      "offset_bytes": 76,
+      "encoding": "float32_le",
+      "unit": "celsius",
+      "qualification": "confirmed",
+      "min": -100,
+      "max": 200,
+      "reject_subnormal": true
+    },
+    "temperature_soc_max": {
+      "offset_bytes": 84,
+      "encoding": "float32_le",
+      "unit": "celsius",
+      "qualification": "confirmed",
+      "min": -100,
+      "max": 200,
+      "reject_subnormal": true
+    },
+    "temperature_skin": {
+      "offset_bytes": 92,
+      "encoding": "float32_le",
+      "unit": "celsius",
+      "qualification": "unpopulated",
+      "min": -100,
+      "max": 200,
+      "reject_subnormal": true
+    },
+    "core_temperature_single_ccd": {
+      "offset_bytes": 860,
+      "encoding": "float32_le",
+      "unit": "celsius",
+      "qualification": "confirmed",
+      "min": -100,
+      "max": 200,
+      "reject_subnormal": true,
+      "count": 8,
+      "stride_bytes": 4
+    },
+    "svi2_core_power": {
+      "offset_bytes": 136,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "svi2_soc_power": {
+      "offset_bytes": 140,
+      "encoding": "float32_le",
+      "unit": "watts",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "svi2_core_voltage": {
+      "offset_bytes": 392,
+      "encoding": "float32_le",
+      "unit": "volts",
+      "qualification": "hypothesis",
+      "min": 0,
+      "max": 3,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "svi2_core_current": {
+      "offset_bytes": 396,
+      "encoding": "float32_le",
+      "unit": "amperes",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "svi2_soc_voltage": {
+      "offset_bytes": 408,
+      "encoding": "float32_le",
+      "unit": "volts",
+      "qualification": "hypothesis",
+      "min": 0,
+      "max": 3,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "svi2_soc_current": {
+      "offset_bytes": 412,
+      "encoding": "float32_le",
+      "unit": "amperes",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 1000,
+      "reject_subnormal": true
+    },
+    "fclk": {
+      "offset_bytes": 1512,
+      "encoding": "float32_le",
+      "unit": "megahertz",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 10000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "uclk": {
+      "offset_bytes": 1516,
+      "encoding": "float32_le",
+      "unit": "megahertz",
+      "qualification": "confirmed",
+      "min": 0,
+      "max": 10000,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    },
+    "cldo_vddp": {
+      "offset_bytes": 2136,
+      "encoding": "float32_le",
+      "unit": "volts",
+      "qualification": "plausible",
+      "min": 0,
+      "max": 3,
+      "reject_subnormal": true,
+      "min_inclusive": false
+    }
+  }
+}

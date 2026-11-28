@@ -1,0 +1,802 @@
+--- a/smu.c
++++ b/smu.c
+@@ -4,12 +4,33 @@
+ 
+ #include <linux/module.h>
+ #include <linux/delay.h>
++#include <linux/dmi.h>
++#include <linux/hex.h>
++#include <linux/ktime.h>
++#include <linux/ioport.h>
++#include <linux/mm.h>
++#include <linux/sizes.h>
++#include <linux/slab.h>
++#include <linux/sysfs.h>
+ #include <linux/time.h>
+ #include <linux/pci.h>
+ #include <asm/io.h>
++#include <asm/e820/api.h>
++#include <asm/msr.h>
++#include <asm/pgtable.h>
+ 
+ #include "smu.h"
+ 
++static bool lhm_pm_trace;
++module_param(lhm_pm_trace, bool, 0400);
++MODULE_PARM_DESC(lhm_pm_trace, "Trace the existing Pinnacle Ridge PM Table route");
++static bool lhm_pm_live;
++module_param(lhm_pm_live, bool, 0400);
++MODULE_PARM_DESC(lhm_pm_live, "Expose only the qualified Pinnacle Ridge PM Table reader");
++MODULE_INFO(lhm_pm_trace_format, "5");
++
++enum { LHM_PINNACLE_PM_ID = 0x002b0000, LHM_PINNACLE_PM_BYTES = 0x28c };
++
+ static struct {
+     enum smu_processor_codename    codename;
+ 
+@@ -37,6 +58,9 @@
+     // Internal tracker to determine the minimum interval required to
+     //  refresh the metrics table.
+     u32                            pm_jiffies;
++    bool                           pm_compared;
++    bool                           pm_protocol_attempted;
++    u32                            mp1_firmware_version;
+ 
+     // Virtual addresses mapped to physical DRAM bases for PM table.
+     u8 __iomem*                    pm_table_virt_addr;
+@@ -71,6 +95,192 @@
+ //  independently from the SMU but the SMU requires access to the SMN to execute commands.
+ static DEFINE_MUTEX(amd_pci_mutex);
+ static DEFINE_MUTEX(amd_smu_mutex);
++static DEFINE_MUTEX(lhm_pm_read_mutex);
++
++static bool trace_pinnacle_pm(void)
++{
++    return lhm_pm_trace && g_smu.codename == CODENAME_PINNACLERIDGE;
++}
++
++struct pm_page_range {
++    u64 start;
++    u64 end;
++};
++
++static int covers_pm_page(struct resource *resource, void *arg)
++{
++    const struct pm_page_range *range = arg;
++
++    return resource->start <= range->start && resource->end >= range->end;
++}
++
++static bool pm_page_overlaps_pci_bar(const struct pm_page_range *range)
++{
++    struct pci_dev *dev = NULL;
++    int bar;
++
++    while ((dev = pci_get_device(PCI_ANY_ID, PCI_ANY_ID, dev))) {
++        for (bar = 0; bar <= PCI_ROM_RESOURCE; ++bar) {
++            if ((pci_resource_flags(dev, bar) & IORESOURCE_MEM) &&
++                pci_resource_len(dev, bar) &&
++                pci_resource_start(dev, bar) <= range->end &&
++                pci_resource_end(dev, bar) >= range->start) {
++                pci_dev_put(dev);
++                return true;
++            }
++        }
++    }
++    return false;
++}
++
++static const char *trace_pm_range(u64 base, unsigned int bytes)
++{
++    struct pm_page_range range = {base & PAGE_MASK, (base & PAGE_MASK) + PAGE_SIZE - 1};
++    const u64 end = base + bytes - 1;
++    const bool in_page = end <= range.end;
++    const bool e820_ram = e820__mapped_any(range.start, range.end + 1, E820_TYPE_RAM);
++    const bool e820_reserved = e820__mapped_any(range.start, range.end + 1, E820_TYPE_RESERVED);
++    const bool e820_nvs = e820__mapped_any(range.start, range.end + 1, E820_TYPE_NVS);
++    const bool e820_acpi = e820__mapped_any(range.start, range.end + 1, E820_TYPE_ACPI);
++    const int ram = region_intersects(range.start, PAGE_SIZE, IORESOURCE_SYSTEM_RAM, IORES_DESC_NONE);
++    const bool reserved = walk_iomem_res_desc(IORES_DESC_RESERVED, IORESOURCE_MEM, range.start,
++                                              range.end, &range, covers_pm_page) > 0;
++    const bool nvs = walk_iomem_res_desc(IORES_DESC_ACPI_NV_STORAGE, IORESOURCE_MEM, range.start,
++                                         range.end, &range, covers_pm_page) > 0;
++    const bool pci_bar = pm_page_overlaps_pci_bar(&range);
++    const char *reason = !in_page ? "spans_pages" :
++        (e820_ram || ram != REGION_DISJOINT) ? "overlaps_system_ram" :
++        pci_bar ? "overlaps_pci_bar" :
++        e820_acpi ? "overlaps_acpi_tables" :
++        !((reserved && e820_reserved) || (nvs && e820_nvs)) ? "firmware_page_not_confirmed" : NULL;
++
++    pr_info("lhm_pm_trace buffer_range base=0x%llx end=0x%llx bytes=%u page_start=0x%llx page_end=0x%llx e820_ram=%u e820_reserved=%u e820_nvs=%u e820_acpi=%u iomem_ram=%u reserved_page=%u nvs_page=%u pci_bar=%u uc_allowed=%u\n",
++            base, end, bytes, range.start, range.end, e820_ram, e820_reserved, e820_nvs,
++            e820_acpi, ram != REGION_DISJOINT, reserved, nvs, pci_bar, !reason);
++    return reason;
++}
++
++static int trace_pm_pte(const u8 __iomem *region, u64 base, const char *method)
++{
++    unsigned int level = 0, slot = 0;
++    const pte_t *entry = region ? lookup_address((unsigned long)region, &level) : NULL;
++    int type = -1;
++    bool pfn_match = false;
++    u64 pat;
++
++    if (entry && level == PG_LEVEL_4K) {
++        const pte_t pte = READ_ONCE(*entry);
++        const pteval_t bits = pte_val(pte);
++
++        pfn_match = pte_present(pte) && pte_pfn(pte) == (base >> PAGE_SHIFT);
++        slot = ((bits & _PAGE_PAT) ? 4 : 0) | ((bits & _PAGE_PCD) ? 2 : 0) |
++            ((bits & _PAGE_PWT) ? 1 : 0);
++        if (pfn_match && boot_cpu_has(X86_FEATURE_PAT) && !rdmsrq_safe(MSR_IA32_CR_PAT, &pat))
++            type = (pat >> (8 * slot)) & 0xff;
++    }
++    pr_info("lhm_pm_trace mapping_pte method=%s present=%u pfn_match=%u level=%u pat_slot=%u pat_type=%d\n",
++            method, entry != NULL, pfn_match, level, slot, type);
++    return type;
++}
++
++static int pm_nonzero_bytes(const u8 __iomem *region, unsigned char *data, unsigned int bytes)
++{
++    int count = 0;
++    unsigned int i;
++
++    if (!region)
++        return -1;
++    memcpy_fromio(data, region, bytes);
++    for (i = 0; i < bytes; ++i)
++        count += data[i] != 0;
++    return count;
++}
++
++struct pm_mapping_samples {
++    int uc;
++    int wb_after;
++};
++
++static struct pm_mapping_samples trace_pm_mapping(unsigned char *scratch, unsigned int bytes,
++                                                  const char *label, unsigned char *frame)
++{
++    const u64 base = g_smu.pm_dram_base;
++    const char *refusal = trace_pm_range(base, bytes);
++    u8 __iomem *uncached;
++    int wb_pat, uc_pat, wb_after_pat, uc, wb_after;
++
++    if (refusal) {
++        pr_info("lhm_pm_trace %s status=skipped reason=%s\n", label, refusal);
++        return (struct pm_mapping_samples){-1, -1};
++    }
++
++    /* The caller serializes reads. Release the WB mapping before asking
++     * the kernel for UC. Compare the same buffer without another SMU transfer.
++     */
++    wb_pat = trace_pm_pte(g_smu.pm_table_virt_addr, base, "ioremap_cache_before");
++    iounmap(g_smu.pm_table_virt_addr);
++    g_smu.pm_table_virt_addr = NULL;
++    uncached = ioremap_uc(base, bytes);
++    uc_pat = trace_pm_pte(uncached, base, "ioremap_uc");
++    uc = pm_nonzero_bytes(uncached, scratch, bytes);
++    if (frame && uc_pat == 0 && uc > 0)
++        memcpy(frame, scratch, bytes);
++    if (uncached)
++        iounmap(uncached);
++
++    g_smu.pm_table_virt_addr = ioremap_cache(base, bytes);
++    wb_after_pat = trace_pm_pte(g_smu.pm_table_virt_addr, base, "ioremap_cache_after");
++    wb_after = pm_nonzero_bytes(g_smu.pm_table_virt_addr, scratch, bytes);
++    if (frame && wb_after_pat == 6 && wb_after > 0)
++        memcpy(frame, scratch, bytes);
++    pr_info("lhm_pm_trace %s status=read base=0x%llx bytes=%u wb_before=0 uc=%d wb_after=%d wb_pat=%d uc_pat=%d wb_after_pat=%d\n",
++            label, base, bytes, uc, wb_after, wb_pat, uc_pat, wb_after_pat);
++    return (struct pm_mapping_samples){uc_pat == 0 ? uc : -1, wb_after_pat == 6 ? wb_after : -1};
++}
++
++static void trace_pm_buffer(const u8 __iomem *region, const unsigned char *data,
++                            unsigned int bytes, bool refreshed, bool had_mapping, s64 elapsed_us)
++{
++    unsigned char delayed[0x28c];
++    ktime_t started;
++    bool first_zero, delayed_zero;
++
++    if (!trace_pinnacle_pm() || bytes != sizeof(delayed))
++        return;
++
++    first_zero = !memchr_inv(data, 0, bytes);
++    pr_info("lhm_pm_trace copy bytes=%u refreshed=%u all_zero=%u elapsed_us=%lld\n",
++            bytes, refreshed, first_zero, elapsed_us);
++
++    if (!first_zero && had_mapping && !g_smu.pm_compared) {
++        g_smu.pm_compared = true;
++        pr_info("lhm_pm_trace mapping_comparison status=skipped reason=cached_mapping_has_data\n");
++    }
++    if (!refreshed || !first_zero)
++        return;
++
++    /* Recheck the same mapped buffer after this transfer. Do not change
++     * the exported sample, issue a second command or map another address.
++     */
++    started = ktime_get();
++    usleep_range(2000, 2500);
++    memcpy_fromio(delayed, region, bytes);
++    delayed_zero = !memchr_inv(delayed, 0, bytes);
++    pr_info("lhm_pm_trace delayed_copy bytes=%u all_zero=%u elapsed_us=%lld\n",
++            bytes, delayed_zero, ktime_us_delta(ktime_get(), started));
++    usleep_range(18000, 20000);
++    memcpy_fromio(delayed, region, bytes);
++    pr_info("lhm_pm_trace delayed_copy bytes=%u all_zero=%u elapsed_us=%lld\n",
++            bytes, !memchr_inv(delayed, 0, bytes), ktime_us_delta(ktime_get(), started));
++
++    if (had_mapping && !g_smu.pm_compared) {
++        g_smu.pm_compared = true;
++        if (delayed_zero && !memchr_inv(delayed, 0, bytes))
++            trace_pm_mapping(delayed, bytes, "mapping_comparison", NULL);
++        else
++            pr_info("lhm_pm_trace mapping_comparison status=skipped reason=cached_mapping_has_delayed_data\n");
++    }
++}
+ 
+ int smu_smn_rw_address(struct pci_dev* dev, u32 address, u32* value, int write) {
+     int err;
+@@ -113,8 +323,8 @@
+         args->args[i] = 0;
+ }
+ 
+-enum smu_return_val smu_send_command(struct pci_dev* dev, u32 op, smu_req_args_t* args,
+-    enum smu_mailbox mailbox) {
++static enum smu_return_val send_command(struct pci_dev *dev, u32 op, smu_req_args_t *args,
++                                       enum smu_mailbox mailbox, bool strict) {
+     u32 retries, tmp, i, rsp_addr, args_addr, cmd_addr;
+ 
+     // == Pick the correct mailbox address. ==
+@@ -160,7 +370,7 @@
+ 
+     // Step 1.b: A command is still being processed meaning
+     //  a new command cannot be issued.
+-    if (!retries && !tmp) {
++    if (!tmp && (strict || !retries)) {
+         mutex_unlock(&amd_smu_mutex);
+         pr_debug("SMU Service Request Failed: Timeout on initial wait for mailbox availability.");
+ 
+@@ -168,16 +378,21 @@
+     }
+ 
+     // Step 2: Write zero (0) to the RSP register.
+-    smu_write_address(dev, rsp_addr, 0);
++    if (smu_write_address(dev, rsp_addr, 0) != SMU_Return_OK && strict)
++        goto pci_failed;
+ 
+     // Step 3: Write the argument(s) into the argument register(s).
+     for (i = 0; i < SMU_REQ_MAX_ARGS; i++)
+-        smu_write_address(dev, args_addr + (i * 4), args->args[i]);
++        if (smu_write_address(dev, args_addr + (i * 4), args->args[i]) != SMU_Return_OK && strict)
++            goto pci_failed;
+ 
+     // Step 4: Write the message Id into the Message ID register.
+-    smu_write_address(dev, cmd_addr, op);
++    if (smu_write_address(dev, cmd_addr, op) != SMU_Return_OK && strict)
++        goto pci_failed;
+ 
+     // Step 5: Wait until the Response register is non-zero.
++    if (strict)
++        retries = smu_timeout_attempts;
+     do
+         if (smu_read_address(dev, rsp_addr, &tmp) != SMU_Return_OK) {
+             mutex_unlock(&amd_smu_mutex);
+@@ -189,7 +404,7 @@
+ 
+     // Step 6: If the Response register contains OK, then SMU has finished processing
+     //  the message.
+-    if (tmp != SMU_Return_OK && !retries) {
++    if (tmp != SMU_Return_OK && (strict || !retries)) {
+         mutex_unlock(&amd_smu_mutex);
+ 
+         // The RSP register is still 0, the SMU is still processing the request or has frozen.
+@@ -207,6 +422,14 @@
+ 
+     // Step 7: If a return argument is expected, the Argument register may be read
+     //  at this time.
++    if (strict) {
++        if (op != 0x0a && op != 0x0e && smu_read_address(dev, args_addr, &args->s.arg0) != SMU_Return_OK)
++            goto pci_failed;
++        if (op == 0x0c && smu_read_address(dev, args_addr + sizeof(u32), &args->s.arg1) != SMU_Return_OK)
++            goto pci_failed;
++        mutex_unlock(&amd_smu_mutex);
++        return SMU_Return_OK;
++    }
+     for (i = 0; i < SMU_REQ_MAX_ARGS; i++)
+         if (smu_read_address(dev, args_addr + (i * 4), &args->args[i]) != SMU_Return_OK)
+             pr_warn("Failed to fetch SMU ARG [%d]!\n", i);
+@@ -217,6 +440,16 @@
+         op, args->s.arg0, args->s.arg1, args->s.arg2, args->s.arg3, args->s.arg4, args->s.arg5);
+ 
+     return SMU_Return_OK;
++
++pci_failed:
++    mutex_unlock(&amd_smu_mutex);
++    return SMU_Return_PCIFailed;
++}
++
++enum smu_return_val smu_send_command(struct pci_dev *dev, u32 op, smu_req_args_t *args,
++                                     enum smu_mailbox mailbox)
++{
++    return send_command(dev, op, args, mailbox, false);
+ }
+ 
+ int smu_resolve_cpu_class(struct pci_dev* dev) {
+@@ -536,6 +769,8 @@
+     if (ret != SMU_Return_OK)
+         return ret;
+ 
++    if (mb == MAILBOX_TYPE_MP1)
++        g_smu.mp1_firmware_version = args.s.arg0;
+     return args.s.arg0;
+ }
+ 
+@@ -597,11 +832,24 @@
+ 
+ BASE_ADDR_CLASS_2:
+     ret = smu_send_command(dev, fn[0], &args, type);
++    if (trace_pinnacle_pm())
++        pr_info("lhm_pm_trace address_prepare opcode=0x%x reply=0x%x args0=0x%x args1=0x%x\n",
++                fn[0], ret, args.s.arg0, args.s.arg1);
+     if (ret != SMU_Return_OK)
+         return ret;
+ 
+     smu_args_init(&args, 0);
+     ret = smu_send_command(dev, fn[1], &args, type);
++    if (trace_pinnacle_pm()) {
++        pr_info("lhm_pm_trace address_query opcode=0x%x reply=0x%x args0=0x%x args1=0x%x\n",
++                fn[1], ret, args.s.arg0, args.s.arg1);
++        if (ret == SMU_Return_OK && (args.s.arg1 || args.s.arg0 < SZ_1M ||
++                                     !IS_ALIGNED(args.s.arg0, sizeof(u32)) ||
++                                     args.s.arg0 > U32_MAX - (0x28c - 1))) {
++            pr_info("lhm_pm_trace mapping_comparison status=skipped reason=unqualified_smu_address\n");
++            return SMU_Return_MappedError;
++        }
++    }
+ 
+     return ret != SMU_Return_OK ? ret : args.s.arg0;
+ 
+@@ -646,7 +894,8 @@
+ 
+ enum smu_return_val smu_transfer_table_to_dram(struct pci_dev* dev) {
+     smu_req_args_t args;
+-    u32 fn;
++    u32 fn, input;
++    enum smu_return_val ret;
+ 
+     /**
+      * Probes (updates) the PM Table.
+@@ -695,7 +944,12 @@
+             return SMU_Return_Unsupported;
+     }
+ 
+-    return smu_send_command(dev, fn, &args, MAILBOX_TYPE_RSMU);
++    input = args.s.arg0;
++    ret = smu_send_command(dev, fn, &args, MAILBOX_TYPE_RSMU);
++    if (trace_pinnacle_pm())
++        pr_info("lhm_pm_trace transfer opcode=0x%x arg0=%u reply=0x%x args0=0x%x args1=0x%x\n",
++                fn, input, ret, args.s.arg0, args.s.arg1);
++    return ret;
+ }
+ 
+ enum smu_return_val smu_transfer_2nd_table_to_dram(struct pci_dev* dev) {
+@@ -785,6 +1039,9 @@
+ 
+     ret = smu_send_command(dev, fn, &args, MAILBOX_TYPE_RSMU);
+     *version = args.s.arg0;
++    if (trace_pinnacle_pm())
++        pr_info("lhm_pm_trace version_query opcode=0x%x reply=0x%x args0=0x%x\n",
++                fn, ret, *version);
+ 
+     return ret;
+ }
+@@ -954,8 +1211,11 @@
+     return SMU_Return_OK;
+ }
+ 
+-enum smu_return_val smu_read_pm_table(struct pci_dev* dev, unsigned char* dst, size_t* len) {
++static enum smu_return_val read_pm_table(struct pci_dev* dev, unsigned char* dst, size_t* len) {
+     u32 ret, version, size;
++    bool refreshed = false;
++    ktime_t transferred_at = 0;
++    const bool had_mapping = g_smu.pm_table_virt_addr != NULL;
+ 
+     // The DRAM base does not change after boot meaning it only needs to be
+     //  fetched once.
+@@ -1010,6 +1270,9 @@
+         ret = smu_transfer_table_to_dram(dev);
+         if (ret != SMU_Return_OK)
+             return ret;
++        refreshed = true;
++        if (trace_pinnacle_pm())
++            transferred_at = ktime_get();
+ 
+         if (g_smu.pm_dram_map_size_alt) {
+             ret = smu_transfer_2nd_table_to_dram(dev);
+@@ -1023,8 +1286,15 @@
+ 
+     // We only map the DRAM base(s) once for use.
+     if (g_smu.pm_table_virt_addr == NULL) {
++        if (trace_pinnacle_pm())
++            trace_pm_range(g_smu.pm_dram_base, size);
+         // From Linux documentation, it seems we should use _cache() for ioremap().
+         g_smu.pm_table_virt_addr = ioremap_cache(g_smu.pm_dram_base, size);
++        if (trace_pinnacle_pm()) {
++            pr_info("lhm_pm_trace mapping method=ioremap_cache base=0x%llx bytes=%u mapped=%u\n",
++                    g_smu.pm_dram_base, size, g_smu.pm_table_virt_addr != NULL);
++            trace_pm_pte(g_smu.pm_table_virt_addr, g_smu.pm_dram_base, "ioremap_cache");
++        }
+ 
+         if (g_smu.pm_table_virt_addr == NULL) {
+             pr_err("Failed to map DRAM base: %llX (0x%X B)", g_smu.pm_dram_base, size);
+@@ -1048,6 +1318,9 @@
+     // memcpy() seems to work as well but according to Linux, for physically mapped addresses,
+     //  we should use _fromio().
+     memcpy_fromio(dst, g_smu.pm_table_virt_addr, size);
++    if (trace_pinnacle_pm())
++        trace_pm_buffer(g_smu.pm_table_virt_addr, dst, size, refreshed, had_mapping,
++                        refreshed ? ktime_us_delta(ktime_get(), transferred_at) : -1);
+ 
+     // Append secondary table if required.
+     if (g_smu.pm_dram_map_size_alt)
+@@ -1055,3 +1328,243 @@
+ 
+     return SMU_Return_OK;
+ }
++
++enum smu_return_val smu_read_pm_table(struct pci_dev *dev, unsigned char *dst, size_t *len)
++{
++    enum smu_return_val ret;
++
++    if (!trace_pinnacle_pm())
++        return read_pm_table(dev, dst, len);
++
++    mutex_lock(&lhm_pm_read_mutex);
++    ret = g_smu.pm_protocol_attempted ? SMU_Return_Unsupported : read_pm_table(dev, dst, len);
++    mutex_unlock(&lhm_pm_read_mutex);
++    return ret;
++}
++
++static bool desktop_profile_matches(struct pci_dev *dev)
++{
++    return g_smu.codename == CODENAME_PINNACLERIDGE && !boot_cpu_has(X86_FEATURE_HYPERVISOR) &&
++        boot_cpu_data.x86_vendor == X86_VENDOR_AMD && boot_cpu_data.x86 == 0x17 &&
++        boot_cpu_data.x86_model == 0x08 && boot_cpu_data.x86_stepping == 2 &&
++        !strcmp(boot_cpu_data.x86_model_id, "AMD Ryzen 7 2700X Eight-Core Processor") &&
++        dmi_match(DMI_BOARD_VENDOR, "ASUSTeK COMPUTER INC.") &&
++        dmi_match(DMI_BOARD_NAME, "ROG STRIX B350-F GAMING") && dmi_match(DMI_BIOS_VERSION, "6203") &&
++        dev->vendor == PCI_VENDOR_ID_AMD && dev->device == 0x1450 && pci_domain_nr(dev->bus) == 0 &&
++        dev->bus->number == 0 && dev->devfn == PCI_DEVFN(0, 0);
++}
++
++static ssize_t probe_desktop_pm_transfer(struct pci_dev *dev, char *buff)
++{
++    unsigned char scratch[0x28c], *frame;
++    const u64 base = g_smu.pm_dram_base;
++    const u8 __iomem *region = g_smu.pm_table_virt_addr;
++    struct pm_mapping_samples mapping = {-2, -2};
++    const char *refusal, *sample;
++    smu_req_args_t args;
++    enum smu_return_val pm_id_reply, reply;
++    u32 pm_id;
++    int immediate, after_2ms, after_22ms, pat, header;
++    char *end;
++
++    BUILD_BUG_ON(2 * sizeof(scratch) + 512 >= PAGE_SIZE);
++
++    if (!trace_pinnacle_pm() || !desktop_profile_matches(dev))
++        return sysfs_emit(buff, "status=skipped reason=platform_mismatch\n");
++    if (g_smu.mp1_firmware_version != 0x002b1900)
++        return sysfs_emit(buff, "status=skipped reason=smu_firmware_mismatch firmware=0x%x\n",
++                          g_smu.mp1_firmware_version);
++    if (g_smu.pm_protocol_attempted)
++        return sysfs_emit(buff, "status=skipped reason=already_attempted\n");
++    if (!region || base < SZ_1M || g_smu.pm_dram_map_size != sizeof(scratch) || g_smu.pm_dram_map_size_alt)
++        return sysfs_emit(buff, "status=skipped reason=baseline_mapping_unavailable\n");
++    refusal = trace_pm_range(base, sizeof(scratch));
++    if (refusal)
++        return sysfs_emit(buff, "status=skipped reason=%s\n", refusal);
++    pat = trace_pm_pte(region, base, "desktop_transfer_wb");
++    if (pat != 6)
++        return sysfs_emit(buff, "status=skipped reason=baseline_mapping_not_verified pat=%d\n", pat);
++    if (pm_nonzero_bytes(region, scratch, sizeof(scratch)))
++        return sysfs_emit(buff, "status=skipped reason=baseline_buffer_changed\n");
++
++    /* Desktop Zen+ uses 0x0d for PM ID and 0x0a for transfer.
++     * Keep the firmware-provided base intact and this sample out of pm_table.
++     */
++    g_smu.pm_protocol_attempted = true;
++    smu_args_init(&args, 0);
++    pm_id_reply = send_command(dev, 0x0d, &args, MAILBOX_TYPE_RSMU, true);
++    pm_id = args.s.arg0;
++    if (pm_id_reply == SMU_Return_CommandTimeout || pm_id_reply == SMU_Return_PCIFailed ||
++        pm_id_reply == SMU_Return_CmdRejectedBusy)
++        return sysfs_emit(buff, "status=skipped reason=pm_id_transport_failed pm_id_reply=0x%x pm_id_raw=0x%08x\n",
++                          pm_id_reply, pm_id);
++    if (pm_nonzero_bytes(region, scratch, sizeof(scratch)))
++        return sysfs_emit(buff, "status=skipped reason=baseline_changed_after_pm_id pm_id_reply=0x%x pm_id_raw=0x%08x\n",
++                          pm_id_reply, pm_id);
++
++    frame = kmalloc(sizeof(scratch), GFP_KERNEL);
++    if (!frame)
++        return sysfs_emit(buff, "status=skipped reason=frame_allocation_failed pm_id_reply=0x%x pm_id_raw=0x%08x\n",
++                          pm_id_reply, pm_id);
++    smu_args_init(&args, 0);
++    reply = send_command(dev, 0x0a, &args, MAILBOX_TYPE_RSMU, true);
++    immediate = pm_nonzero_bytes(region, frame, sizeof(scratch));
++    sample = "immediate";
++    usleep_range(2000, 2500);
++    after_2ms = pm_nonzero_bytes(region, scratch, sizeof(scratch));
++    if (after_2ms) {
++        sample = "after_2ms";
++        memcpy(frame, scratch, sizeof(scratch));
++    }
++    usleep_range(18000, 20000);
++    after_22ms = pm_nonzero_bytes(region, scratch, sizeof(scratch));
++    if (after_22ms || (!immediate && !after_2ms)) {
++        sample = "after_22ms";
++        memcpy(frame, scratch, sizeof(scratch));
++    }
++    if (reply == SMU_Return_OK && !immediate && !after_2ms && !after_22ms) {
++        mapping = trace_pm_mapping(scratch, sizeof(scratch), "desktop_mapping_comparison", frame);
++        if (mapping.wb_after > 0)
++            sample = "wb_after";
++        else if (mapping.uc > 0)
++            sample = "uc";
++    }
++
++    header = sysfs_emit(buff,
++                        "status=sampled base=0x%llx bytes=%zu reply=0x%x pat=%d before=0 immediate=%d after_2ms=%d after_22ms=%d uc=%d wb_after=%d "
++                        "pm_id_reply=0x%x pm_id_raw=0x%08x frame_sample=%s payload_hex=",
++                        base, sizeof(scratch), reply, pat, immediate, after_2ms, after_22ms, mapping.uc, mapping.wb_after,
++                        pm_id_reply, pm_id, sample);
++    end = bin2hex(buff + header, frame, sizeof(scratch));
++    kfree(frame);
++    *end++ = '\n';
++    *end = '\0';
++    return end - buff;
++}
++
++ssize_t smu_lhm_pm_protocol_check(struct pci_dev *dev, char *buff)
++{
++    ssize_t size;
++
++    mutex_lock(&lhm_pm_read_mutex);
++    size = probe_desktop_pm_transfer(dev, buff);
++    mutex_unlock(&lhm_pm_read_mutex);
++    return size;
++}
++
++bool smu_lhm_pm_trace_enabled(void)
++{
++    return trace_pinnacle_pm();
++}
++
++bool smu_lhm_pm_live_enabled(void)
++{
++    return lhm_pm_live;
++}
++
++bool smu_lhm_pm_live_matches(struct pci_dev *dev)
++{
++    return !lhm_pm_trace && desktop_profile_matches(dev);
++}
++
++/* Return zero only after the ID and the firmware-owned buffer have been checked. */
++static ssize_t prepare_live_desktop_pm(struct pci_dev *dev, char *buff)
++{
++    smu_req_args_t args;
++    enum smu_return_val reply;
++    const char *refusal;
++    u64 base;
++    u32 high;
++
++    smu_args_init(&args, 1);
++    reply = send_command(dev, 0x02, &args, MAILBOX_TYPE_MP1, true);
++    if (reply != SMU_Return_OK || args.s.arg0 != 0x002b1900)
++        return sysfs_emit(buff, "status=smu_firmware_unqualified reply=0x%x firmware=0x%08x\n", reply, args.s.arg0);
++
++    smu_args_init(&args, 0);
++    reply = send_command(dev, 0x0d, &args, MAILBOX_TYPE_RSMU, true);
++    if (reply != SMU_Return_OK)
++        return sysfs_emit(buff, "status=pm_id_read_failed reply=0x%x\n", reply);
++    if (args.s.arg0 != LHM_PINNACLE_PM_ID)
++        return sysfs_emit(buff, "status=unsupported_pm_id pm_id=0x%08x reply=0x%x\n", args.s.arg0, reply);
++
++    smu_args_init(&args, 0);
++    reply = send_command(dev, 0x0b, &args, MAILBOX_TYPE_RSMU, true);
++    if (reply != SMU_Return_OK)
++        return sysfs_emit(buff, "status=address_prepare_failed reply=0x%x\n", reply);
++    high = args.s.arg0;
++    smu_args_init(&args, 0);
++    reply = send_command(dev, 0x0c, &args, MAILBOX_TYPE_RSMU, true);
++    if (reply != SMU_Return_OK)
++        return sysfs_emit(buff, "status=address_query_failed reply=0x%x\n", reply);
++    base = args.s.arg0;
++    if (high || args.s.arg1 || base < SZ_1M || base > U32_MAX - (LHM_PINNACLE_PM_BYTES - 1) ||
++        !IS_ALIGNED(base, sizeof(u32)))
++        return sysfs_emit(buff, "status=unqualified_smu_address base=0x%llx\n", base);
++    refusal = trace_pm_range(base, LHM_PINNACLE_PM_BYTES);
++    if (refusal)
++        return sysfs_emit(buff, "status=%s base=0x%llx\n", refusal, base);
++
++    smu_args_init(&args, 0);
++    reply = send_command(dev, 0x0e, &args, MAILBOX_TYPE_RSMU, true);
++    if (reply != SMU_Return_OK && reply != SMU_Return_UnknownCmd)
++        return sysfs_emit(buff, "status=address_finalize_failed reply=0x%x\n", reply);
++
++    g_smu.pm_table_virt_addr = ioremap_cache(base, LHM_PINNACLE_PM_BYTES);
++    if (trace_pm_pte(g_smu.pm_table_virt_addr, base, "desktop_live_wb") != 6) {
++        if (g_smu.pm_table_virt_addr)
++            iounmap(g_smu.pm_table_virt_addr);
++        g_smu.pm_table_virt_addr = NULL;
++        return sysfs_emit(buff, "status=live_mapping_not_verified base=0x%llx\n", base);
++    }
++    g_smu.pm_dram_base = base;
++    return 0;
++}
++
++static ssize_t live_desktop_pm(struct pci_dev *dev, char *buff)
++{
++    unsigned char frame[LHM_PINNACLE_PM_BYTES];
++    smu_req_args_t args;
++    enum smu_return_val reply;
++    ssize_t size;
++    char *end;
++
++    BUILD_BUG_ON(2 * sizeof(frame) + 128 >= PAGE_SIZE);
++    if (!g_smu.pm_table_virt_addr) {
++        size = prepare_live_desktop_pm(dev, buff);
++        if (size)
++            return size;
++    }
++    smu_args_init(&args, 0);
++    reply = send_command(dev, 0x0a, &args, MAILBOX_TYPE_RSMU, true);
++    if (reply != SMU_Return_OK)
++        return sysfs_emit(buff, "status=transfer_failed reply=0x%x pm_id=0x%08x\n", reply, LHM_PINNACLE_PM_ID);
++    usleep_range(2000, 2500);
++    memcpy_fromio(frame, g_smu.pm_table_virt_addr, sizeof(frame));
++    size = sysfs_emit(buff, "status=read pm_id=0x%08x reply=0x%x base=0x%llx payload_hex=",
++                      LHM_PINNACLE_PM_ID, reply, g_smu.pm_dram_base);
++    end = bin2hex(buff + size, frame, sizeof(frame));
++    *end++ = '\n';
++    *end = '\0';
++    return end - buff;
++}
++
++ssize_t smu_lhm_pm_live_frame(struct pci_dev *dev, char *buff)
++{
++    ssize_t size;
++
++    mutex_lock(&lhm_pm_read_mutex);
++    size = live_desktop_pm(dev, buff);
++    mutex_unlock(&lhm_pm_read_mutex);
++    return size;
++}
++
++void smu_lhm_pm_live_reset(void)
++{
++    mutex_lock(&lhm_pm_read_mutex);
++    if (g_smu.pm_table_virt_addr)
++        iounmap(g_smu.pm_table_virt_addr);
++    g_smu.pm_table_virt_addr = NULL;
++    g_smu.pm_dram_base = 0;
++    mutex_unlock(&lhm_pm_read_mutex);
++}
+--- a/smu.h
++++ b/smu.h
+@@ -210,5 +210,11 @@
+  * Returns an smu_return_val indicating the status of the operation.
+  */
+ enum smu_return_val smu_read_pm_table(struct pci_dev* dev, unsigned char* dst, size_t* len);
++ssize_t smu_lhm_pm_protocol_check(struct pci_dev *dev, char *buff);
++bool smu_lhm_pm_trace_enabled(void);
++bool smu_lhm_pm_live_enabled(void);
++bool smu_lhm_pm_live_matches(struct pci_dev *dev);
++ssize_t smu_lhm_pm_live_frame(struct pci_dev *dev, char *buff);
++void smu_lhm_pm_live_reset(void);
+ 
+ #endif /* __SMU_H__ */
+--- a/drv.c
++++ b/drv.c
+@@ -9,6 +9,7 @@
+ #include <linux/string.h>
+ #include <linux/init.h>
+ #include <linux/kobject.h>
++#include <linux/pm.h>
+ #include <linux/sysfs.h>
+ #include <uapi/linux/stat.h>
+ #include <linux/version.h>
+@@ -105,6 +106,14 @@
+     return g_driver.pm_table_read_size;
+ }
+ 
++static ssize_t lhm_pm_protocol_check_show(struct kobject *kobj, struct kobj_attribute *attr, char *buff) {
++    return smu_lhm_pm_protocol_check(g_driver.device, buff);
++}
++
++static ssize_t lhm_pm_live_frame_show(struct kobject *kobj, struct kobj_attribute *attr, char *buff) {
++    return smu_lhm_pm_live_frame(g_driver.device, buff);
++}
++
+ static ssize_t pm_table_version_show(struct kobject *kobj, struct kobj_attribute *attr, char *buff) {
+     ssize_t sz = sizeof(g_driver.pm_table_version);
+ 
+@@ -261,6 +270,8 @@
+ __RO_ATTR (pm_table);
+ __RO_ATTR (pm_table_size);
+ __RO_ATTR (pm_table_version);
++__RO_ATTR (lhm_pm_protocol_check);
++__RO_ATTR (lhm_pm_live_frame);
+ 
+ __RW_ATTR (rsmu_cmd);
+ __RW_ATTR (mp1_smu_cmd);
+@@ -342,6 +353,22 @@
+         return -ENODEV;
+     }
+ 
++    if (smu_lhm_pm_live_enabled()) {
++        int rc;
++
++        if (!smu_lhm_pm_live_matches(dev))
++            return -ENODEV;
++        g_driver.drv_kobj = kobject_create_and_add("ryzen_smu_drv", kernel_kobj);
++        if (!g_driver.drv_kobj)
++            return -ENOMEM;
++        rc = sysfs_create_file(g_driver.drv_kobj, &dev_attr_lhm_pm_live_frame.attr);
++        if (rc) {
++            kobject_put(g_driver.drv_kobj);
++            g_driver.drv_kobj = NULL;
++        }
++        return rc;
++    }
++
+     // Check if MP1 is working as we guarantee this support.
+     if (ryzen_smu_get_version(MAILBOX_TYPE_MP1, 1) != 0) {
+         pr_err("Failed to obtain the SMU version");
+@@ -408,21 +435,32 @@
+ 
+     if (sysfs_create_group(g_driver.drv_kobj, &drv_attr_group))
+         kobject_put(g_driver.drv_kobj);
++    else if (smu_lhm_pm_trace_enabled() && sysfs_create_file(g_driver.drv_kobj, &dev_attr_lhm_pm_protocol_check.attr))
++        pr_warn("lhm_pm_trace protocol_check_endpoint_creation_failed\n");
+ 
+     return 0;
+ }
+ 
+ static void ryzen_smu_remove(struct pci_dev *dev) {
+-    // Free allocated resources as well as the SMU
+-    if (g_driver.pm_table)
+-        kfree(g_driver.pm_table);
+-
++    // Remove the sysfs readers before freeing the buffer or unmapping it.
+     if (g_driver.drv_kobj)
+         kobject_put(g_driver.drv_kobj);
+ 
++    if (g_driver.pm_table)
++        kfree(g_driver.pm_table);
++
+     smu_cleanup();
+ }
+ 
++static int ryzen_smu_suspend(struct device *dev)
++{
++    if (smu_lhm_pm_live_enabled())
++        smu_lhm_pm_live_reset();
++    return 0;
++}
++
++static DEFINE_SIMPLE_DEV_PM_OPS(ryzen_smu_pm, ryzen_smu_suspend, NULL);
++
+ static struct pci_device_id ryzen_smu_id_table[] = {
+     { PCI_DEVICE(PCI_VENDOR_ID_AMD, PCI_DEVICE_ID_AMD_17H_ROOT) },
+     { PCI_DEVICE(PCI_VENDOR_ID_AMD, PCI_DEVICE_ID_AMD_17H_M10H_ROOT) },
+@@ -437,6 +475,7 @@
+     .remove = ryzen_smu_remove,
+     .probe = ryzen_smu_probe,
+     .name = KBUILD_MODNAME,
++    .driver.pm = pm_sleep_ptr(&ryzen_smu_pm),
+ };
+ 
+ static int __init ryzen_smu_driver_init(void) {

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Hardware Monitor
+Comment=Monitor hardware sensors
+Comment[ru]=Мониторинг аппаратных датчиков
+Comment[de]=Hardware-Sensoren überwachen
+Exec=linux-hw-monitor
+Icon=linux-hardware-monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true

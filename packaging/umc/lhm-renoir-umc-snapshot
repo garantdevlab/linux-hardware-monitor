@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+directory=/usr/libexec/linux-hw-monitor/umc
+exec /usr/bin/python3 -IB "$directory/collect.py" --renoir-dkms

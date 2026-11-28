@@ -1,0 +1,111 @@
+[
+  {
+    "project": "RyzenAdj",
+    "revision": "5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a",
+    "upstream_path": "LICENSE",
+    "url": "https://raw.githubusercontent.com/FlyGoat/RyzenAdj/5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a/LICENSE",
+    "local_path": "RyzenAdj/LICENSE",
+    "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+    "status": "unmodified upstream root license text retained as evidence; does not assign a license to LHM",
+    "git_blob_sha1": "0a041280bd00a9d068f503b8ee7ce35214bd24a1",
+    "verified_against_commit_tree": true
+  },
+  {
+    "project": "RyzenAdj",
+    "revision": "5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a",
+    "upstream_path": "lib/api.c",
+    "url": "https://raw.githubusercontent.com/FlyGoat/RyzenAdj/5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a/lib/api.c",
+    "local_path": null,
+    "sha256": "0dafa84f39caa06309c713e0011a436dfbe187dc67d49866a954fb7fa0443860",
+    "status": "full source read and SHA/Git-blob verified against commit tree; only original file notice retained in public audit folder; no runtime incorporation finding",
+    "git_blob_sha1": "f4007edd4bc09b3dad714bf5263e8301dbee8464",
+    "verified_against_commit_tree": true,
+    "retained_notice_path": "RyzenAdj/api.c.notice.txt",
+    "retained_notice_sha256": "9875079184db7b916a4e7273f89e589c2cff7868a953ca03d48a21780a4d2eea"
+  },
+  {
+    "project": "RyzenAdj",
+    "revision": "5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a",
+    "upstream_path": "README.md",
+    "url": "https://raw.githubusercontent.com/FlyGoat/RyzenAdj/5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a/README.md",
+    "local_path": null,
+    "sha256": "7591cb79b81e4186c1705fe8181e158b21eb81ee648f0d26b2d9474708179c23",
+    "status": "full source read and SHA/Git-blob verified against commit tree; only original file notice retained in public audit folder; no runtime incorporation finding",
+    "git_blob_sha1": "f64a3ba09e98af6d9dc760af680be8b7022e8b27",
+    "verified_against_commit_tree": true
+  },
+  {
+    "project": "ryzen_monitor",
+    "revision": "7529c7cfc2688d9781912c84adfc0343d83dc78c",
+    "upstream_path": "LICENSE",
+    "url": "https://raw.githubusercontent.com/hattedsquirrel/ryzen_monitor/7529c7cfc2688d9781912c84adfc0343d83dc78c/LICENSE",
+    "local_path": "ryzen_monitor/LICENSE",
+    "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+    "status": "unmodified upstream root license text retained as evidence; does not assign a license to LHM",
+    "git_blob_sha1": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "verified_against_commit_tree": true
+  },
+  {
+    "project": "ryzen_monitor",
+    "revision": "7529c7cfc2688d9781912c84adfc0343d83dc78c",
+    "upstream_path": "src/pm_tables.c",
+    "url": "https://raw.githubusercontent.com/hattedsquirrel/ryzen_monitor/7529c7cfc2688d9781912c84adfc0343d83dc78c/src/pm_tables.c",
+    "local_path": null,
+    "sha256": "3fc37d8281c2cd383ea43abb221a6b2a7d968f83046ea7013297661a31500fc2",
+    "status": "full source read and SHA/Git-blob verified against commit tree; only original file notice retained in public audit folder; no runtime incorporation finding",
+    "git_blob_sha1": "4616ea42d42b20fe7d0baf27bcb27ab0727dcaf9",
+    "verified_against_commit_tree": true,
+    "retained_notice_path": "ryzen_monitor/pm_tables.c.notice.txt",
+    "retained_notice_sha256": "3164bf6a72debb7440e23ec6694b43aa88aed7e7324eeebed24209b12568433a"
+  },
+  {
+    "project": "ryzen_monitor",
+    "revision": "7529c7cfc2688d9781912c84adfc0343d83dc78c",
+    "upstream_path": "src/ryzen_monitor.c",
+    "url": "https://raw.githubusercontent.com/hattedsquirrel/ryzen_monitor/7529c7cfc2688d9781912c84adfc0343d83dc78c/src/ryzen_monitor.c",
+    "local_path": null,
+    "sha256": "9c422e3877fa47912e6c39c22294debad8ab4cd07731c53d4b7950c87ae083fd",
+    "status": "full source read and SHA/Git-blob verified against commit tree; only original file notice retained in public audit folder; no runtime incorporation finding",
+    "git_blob_sha1": "d655cde2997f50b1515af022d7e649e875c0f1b2",
+    "verified_against_commit_tree": true,
+    "retained_notice_path": "ryzen_monitor/ryzen_monitor.c.notice.txt",
+    "retained_notice_sha256": "a28afba6260b6038a4ab71f4fddaa5f3db399ac2feefa2e46f5f9ea312d05054"
+  },
+  {
+    "project": "ryzen_monitor",
+    "revision": "7529c7cfc2688d9781912c84adfc0343d83dc78c",
+    "upstream_path": "README.md",
+    "url": "https://raw.githubusercontent.com/hattedsquirrel/ryzen_monitor/7529c7cfc2688d9781912c84adfc0343d83dc78c/README.md",
+    "local_path": null,
+    "sha256": "9c7078c295e4aeee4c7a65b972489635f1b10152514fa9d2e3e6932a8643767f",
+    "status": "full source read and SHA/Git-blob verified against commit tree; only original file notice retained in public audit folder; no runtime incorporation finding",
+    "git_blob_sha1": "a97b5691327161ee22c463fe07e562bf50c5b2d3",
+    "verified_against_commit_tree": true
+  },
+  {
+    "project": "RyzenAdj",
+    "revision": "5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a",
+    "upstream_path": "lib/ryzenadj.h",
+    "url": "https://raw.githubusercontent.com/FlyGoat/RyzenAdj/5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a/lib/ryzenadj.h",
+    "local_path": null,
+    "sha256": "3ee6516e2e3ac982443ae763fa9a544743fec48c9940e4f7f173b861fd142503",
+    "git_blob_sha1": "56be8939df5995ab77c38877254b2d5f8e77308c",
+    "verified_against_commit_tree": true,
+    "status": "full source read and SHA/Git-blob verified against commit tree; only original file notice retained in public audit folder; no runtime incorporation finding",
+    "retained_notice_path": "RyzenAdj/ryzenadj.h.notice.txt",
+    "retained_notice_sha256": "fd8f5a1b3ab2e665d67f5896428672a8ae2e98b46cb8dcf06c419e0bb62ac620"
+  },
+  {
+    "project": "RyzenAdj",
+    "revision": "5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a",
+    "upstream_path": "main.c",
+    "url": "https://raw.githubusercontent.com/FlyGoat/RyzenAdj/5775fc3e6dbb25c7030ee2d100a1bdd6e8bf2d0a/main.c",
+    "local_path": null,
+    "sha256": "d64b6f7104e86234b7a4e5b5d0cc742eb04d75c118d720e46e8e68e18f5b027c",
+    "git_blob_sha1": "fed00193fd0e108d71b623977f8222e936cdbff7",
+    "verified_against_commit_tree": true,
+    "status": "full source read and SHA/Git-blob verified against commit tree; only original file notice retained in public audit folder; no runtime incorporation finding",
+    "retained_notice_path": "RyzenAdj/main.c.notice.txt",
+    "retained_notice_sha256": "a8685d68a8ed02e322a20db15f01eb59c36c61a36f99a0b33ef367f53a7cf67b"
+  }
+]

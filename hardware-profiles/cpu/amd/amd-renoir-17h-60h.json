@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "profile_id": "amd-renoir-17h-60h",
+  "type": "cpu",
+  "qualification_version": 1,
+  "match": {
+    "required": {
+      "cpu_vendor": "amd",
+      "cpu_family": 23,
+      "cpu_model": 96,
+      "cpu_stepping": 1
+    }
+  },
+  "routes": [],
+  "sensors": [],
+  "evidence": [
+    {
+      "kind": "hardware_comparison",
+      "reference": "docs/reports/CPU-TELEMETRY-06-EXPERIMENTAL-MODE-AND-HARDWARE-PROFILES.md"
+    }
+  ]
+}

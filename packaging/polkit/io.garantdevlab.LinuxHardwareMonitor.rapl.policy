@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+                               "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="io.garantdevlab.LinuxHardwareMonitor.rapl">
+    <description>Connect CPU power measurement</description>
+    <description xml:lang="ru">Подключение измерения мощности CPU</description>
+    <description xml:lang="de">CPU-Leistungsmessung verbinden</description>
+    <message>Administrator authentication is required to configure the RAPL helper for your account.</message>
+    <message xml:lang="ru">Для настройки помощника RAPL для вашей учётной записи требуется подтверждение администратора.</message>
+    <message xml:lang="de">Zur Einrichtung des RAPL-Helfers für Ihr Konto ist eine Administrator-Authentifizierung erforderlich.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/linux-hw-monitor/lhm-rapl-setup</annotate>
+  </action>
+</policyconfig>

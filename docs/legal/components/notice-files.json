@@ -1,0 +1,117 @@
+[
+  {
+    "path": "licenses/GPL-2.0-only.txt",
+    "source": "/usr/share/common-licenses/GPL-2",
+    "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+  },
+  {
+    "path": "licenses/GPL-3.0-only.txt",
+    "source": "/usr/share/common-licenses/GPL-3",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  {
+    "path": "licenses/LGPL-2.1-only.txt",
+    "source": "/usr/share/common-licenses/LGPL-2.1",
+    "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+  },
+  {
+    "path": "licenses/LGPL-3.0-only.txt",
+    "source": "/usr/share/common-licenses/LGPL-3",
+    "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+  },
+  {
+    "path": "licenses/Apache-2.0.txt",
+    "source": "/usr/share/common-licenses/Apache-2.0",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "kernel/COPYING",
+    "source": "linux-source-7.0.0/COPYING",
+    "sha256": "fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0"
+  },
+  {
+    "path": "kernel/LICENSES/preferred/GPL-2.0",
+    "source": "linux-source-7.0.0/LICENSES/preferred/GPL-2.0",
+    "sha256": "8780e78a1a737e127f25a65f6d95269bffd36158dc261114de7859b490bfc5aa"
+  },
+  {
+    "path": "kernel/LICENSES/preferred/LGPL-2.1",
+    "source": "linux-source-7.0.0/LICENSES/preferred/LGPL-2.1",
+    "sha256": "fe482a156acd576ecc147de2b0bee8e97b7adb461afb11efaf4022b9e8e9a229"
+  },
+  {
+    "path": "kernel/LICENSES/preferred/MIT",
+    "source": "linux-source-7.0.0/LICENSES/preferred/MIT",
+    "sha256": "323c587d0ccf10e376f8bf9a7f31fb4ca6078105194b42e0b1e0ee2bc9bde71f"
+  },
+  {
+    "path": "kernel/LICENSES/exceptions/Linux-syscall-note",
+    "source": "linux-source-7.0.0/LICENSES/exceptions/Linux-syscall-note",
+    "sha256": "8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f"
+  },
+  {
+    "path": "ryzen_smu/COPYING.upstream",
+    "source": "third_party/ryzen_smu/COPYING.upstream",
+    "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+  },
+  {
+    "path": "sign-file/sign-file.c",
+    "source": "linux-source-7.0.0/scripts/sign-file.c",
+    "sha256": "387433f87947258a0b224b7d1b81ce06c4b8d6db0d8fa0be28ebc287f3763ab0"
+  },
+  {
+    "path": "sign-file/ssl-common.h",
+    "source": "linux-source-7.0.0/scripts/ssl-common.h",
+    "sha256": "885378f5e4b8008ec0dc62374dd4a34bae8808e3cdd646b3deb53584e1873352"
+  },
+  {
+    "path": "system-notices/qt6-base-dev.copyright",
+    "source": "/usr/share/doc/qt6-base-dev/copyright",
+    "sha256": "9bc6203f2b6fba7a47138f8370afeff96fff8d67c44ee2752ea4b4e02438d961"
+  },
+  {
+    "path": "system-notices/libqt6svg6.copyright",
+    "source": "/usr/share/doc/libqt6svg6/copyright",
+    "sha256": "29d0f93b6db9a91e7eeda96c456e2aa629de964f787c1cc4b637a6e43f1a6a12"
+  },
+  {
+    "path": "system-notices/qt6-l10n-tools.copyright",
+    "source": "/usr/share/doc/qt6-l10n-tools/copyright",
+    "sha256": "19f63572c25ea82c0aa0567fef197753ee716c91ca3db74c6e86ea5544bd6d79"
+  },
+  {
+    "path": "system-notices/qt6-translations-l10n.copyright",
+    "source": "/usr/share/doc/qt6-translations-l10n/copyright",
+    "sha256": "fad9f82770591df9ddfdc9c749b3979f9d6800b3518f0959ba6c3dd72d68ca7f"
+  },
+  {
+    "path": "system-notices/libsensors5.copyright",
+    "source": "/usr/share/doc/libsensors5/copyright",
+    "sha256": "0b08081a35b0c3324b1729c68ee3de1808350a120d99dee4b2fa7dc2f43ee58d"
+  },
+  {
+    "path": "system-notices/libssl3t64.copyright",
+    "source": "/usr/share/doc/libssl3t64/copyright",
+    "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+  },
+  {
+    "path": "system-notices/libegl-dev.copyright",
+    "source": "/usr/share/doc/libegl-dev/copyright",
+    "sha256": "c47158ee5545d1affd53cf78230afa7b7f0187d61545ab16bb246a475349ef1a"
+  },
+  {
+    "path": "system-notices/libstdc++6.copyright",
+    "source": "/usr/share/doc/libstdc++6/copyright",
+    "sha256": "d7815dd2364180835891947d96d808878204dea45b8597602a7952332195fbea"
+  },
+  {
+    "path": "system-notices/libc6.copyright",
+    "source": "/usr/share/doc/libc6/copyright",
+    "sha256": "c31d10900fdb95d1889005145a2205bb75e3bc018d3ec8265b81364901748e09"
+  },
+  {
+    "path": "khronos/khrplatform.h",
+    "source": "/usr/include/KHR/khrplatform.h",
+    "sha256": "7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83"
+  }
+]

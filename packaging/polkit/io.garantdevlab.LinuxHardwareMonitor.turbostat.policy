@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+                              "http://www.freedesktop.org/standards/Polkit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="io.garantdevlab.LinuxHardwareMonitor.turbostat">
+    <description>Read CPU counters with turbostat</description>
+    <description xml:lang="ru">Чтение счётчиков ЦП через turbostat</description>
+    <description xml:lang="de">CPU-Zähler mit turbostat lesen</description>
+    <message>Administrator authentication is required to read CPU counters with turbostat.</message>
+    <message xml:lang="ru">Для чтения счётчиков ЦП через turbostat требуется подтверждение администратора.</message>
+    <message xml:lang="de">Zum Lesen der CPU-Zähler mit turbostat ist eine Administrator-Authentifizierung erforderlich.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/linux-hw-monitor/lhm-turbostat-reference</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--read</annotate>
+  </action>
+</policyconfig>

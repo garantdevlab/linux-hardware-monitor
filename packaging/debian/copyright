@@ -1,0 +1,330 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Garant DevLab Linux Hardware Monitor
+Source: Local source snapshot; no public release location established
+Comment:
+ This is a preparation inventory, not publication approval or a blanket license.
+ LHM-owned code is MIT, Copyright (c) 2026 Garant DevLab. The 42 inventoried
+ image files (33 original artworks and nine derivatives) are separately
+ CC BY 4.0, attributed to Garant DevLab. The original 31 icons were Generated
+ with ChatGPT; the application icon and splash are author-provided artwork.
+ Existing third-party and explicitly licensed module files retain
+ their own terms. No additional
+ permission to link with proprietary NVIDIA libraries is granted here.
+ The installed legal/COMPONENTS.json distinguishes shipped material, external
+ system libraries and reference sources whose expressive incorporation has not
+ been established. legal/NOTICES.md and legal/RELEASE-MATERIALS.md describe the
+ remaining provenance decisions and complete accompanying-source materials.
+ .
+ Qt shared libraries, libsensors, OpenSSL libcrypto, NVIDIA driver libraries,
+ EGL/GLES implementations, glibc, libstdc++ and libgcc are system dependencies,
+ not bundled library payload. Qt base translations are merged into the ELF and
+ are separately accounted for below. External status alone does not establish
+ GPL/LGPL compliance or the GPLv3 System Libraries exception.
+
+Files: *
+Copyright: 2026 Garant DevLab
+License: MIT
+Comment:
+ This grant covers LHM-owned application, helper, script, profile and
+ documentation material. More-specific third-party and explicitly licensed
+ module stanzas, preserved source notices and the separate icon grant take
+ precedence within their own scope. It grants no rights to unidentified
+ third-party material and does not resolve the documented provenance questions.
+
+Files: src/resources/chevron_down.svg
+       src/resources/error.png
+       src/resources/more_vertical.svg
+       src/resources/sensor_bus.png
+       src/resources/sensor_current.png
+       src/resources/sensor_fan.png
+       src/resources/sensor_frequency.png
+       src/resources/sensor_humidity.png
+       src/resources/sensor_information.png
+       src/resources/sensor_memory.png
+       src/resources/sensor_memory_timings.png
+       src/resources/sensor_performance.png
+       src/resources/sensor_power.png
+       src/resources/sensor_storage_io.png
+       src/resources/sensor_storage_smart.png
+       src/resources/sensor_temperature.png
+       src/resources/sensor_utilization.png
+       src/resources/sensor_voltage.png
+       src/resources/settings_check.svg
+       src/resources/star.png
+       src/resources/ui_auto_layout.svg
+       src/resources/ui_charts.svg
+       src/resources/ui_circular_indicator.svg
+       src/resources/ui_grid.svg
+       src/resources/ui_heat_map.svg
+       src/resources/ui_indicator_bar.svg
+       src/resources/ui_monitor.svg
+       src/resources/ui_sensors.svg
+       src/resources/ui_settings.svg
+       src/resources/ui_speedometer.svg
+       src/resources/ui_tiles.svg
+Copyright: 2026 Garant DevLab (to the extent applicable rights are held)
+License: CC-BY-4.0
+Comment:
+ Attribution party: Garant DevLab. Origin: Generated with ChatGPT.
+ Exactly 31 icons, including 28 embedded and 3 unembedded source images, are
+ covered; no other resources are included by this stanza. See
+ legal/RESOURCES-NOTICE.md and legal/RESOURCES.json for the exact inventory,
+ license link and attribution. MIT does not apply to these icons.
+
+Files: src/resources/app_icon.png
+       src/resources/app_preview.png
+       src/resources/app-icons/linux-hardware-monitor-16.png
+       src/resources/app-icons/linux-hardware-monitor-24.png
+       src/resources/app-icons/linux-hardware-monitor-32.png
+       src/resources/app-icons/linux-hardware-monitor-48.png
+       src/resources/app-icons/linux-hardware-monitor-64.png
+       src/resources/app-icons/linux-hardware-monitor-128.png
+       src/resources/app-icons/linux-hardware-monitor-256.png
+       src/resources/app-icons/linux-hardware-monitor-512.png
+       src/resources/startup/app-preview.png
+Copyright: 2026 Garant DevLab (to the extent applicable rights are held)
+License: CC-BY-4.0
+Comment:
+ Attribution party: Garant DevLab. Two existing artworks supplied by the author;
+ CC BY 4.0 expressly confirmed by the author. Eight application-icon variants
+ derive from app_icon.png, and one splash variant derives from app_preview.png.
+ The generator records proportional scaling, RGBA conversion and explicit sRGB
+ PNG metadata; the supplied originals are unchanged. Generation sessions,
+ dates and input references are not documented. The resource inventories
+ record each original/derivative hash and modification. This separate grant
+ does not extend the provenance or visual-review claims for the original 31
+ icons to the new artwork. MIT does not apply to these image resources.
+
+Files: third_party/ryzen_smu/*
+Copyright: 2020 Leonardo Gates <leogatesx9r@protonmail.com>
+License: GPL-2.0-only
+Comment:
+ Base revision e12da12c14e24e1eb4a5aef8fc05339fd2744eca; included source already
+ carries the Pinnacle PM trace changes described by the explanatory patch.
+ Do not apply that patch twice. The existing SPDX GPL-2.0 means version2 only.
+
+Files: packaging/it8665/lhm_it8665_wmi.c
+       docs/diagnostics/pinnacle-ridge/svi2/lhm_pinnacle_svi2_probe.c
+       packaging/umc/lhm_umc_word_probe.c
+       packaging/umc/snapshot.h
+Copyright: No holder statement assigned by this inventory; preserve existing source notices
+License: GPL-2.0-only
+Comment:
+ These files already carry explicit GPLv2 SPDX markers. The installed package
+ contains prebuilt43/44 probes plus separate Renoir UMC DKMS source. The DKMS
+ Renoir and prebuilt Pinnacle variants use different build flags.
+
+Files: docs/legal/components/sign-file/sign-file.c
+       docs/legal/components/sign-file/ssl-common.h
+       docs/legal/components/sign-file/NOTICE.txt
+Copyright: 2014-2016 Red Hat, Inc.
+           2015 Intel Corporation
+           2016 Hewlett Packard Enterprise Development LP
+License: LGPL-2.1-or-later
+Comment:
+ Exact Ubuntu43 kernel scripts/sign-file.c explicitly permits LGPL2.1 or any
+ later version; ssl-common.h has SPDX LGPL-2.1+. The source release includes
+ the exact source and host build recipe. libcrypto is dynamically linked and
+ remains a system dependency. The two source files are not relicensed as GPLv2.
+
+Files: src/sensors/NvidiaNvmlSource.cpp
+Copyright: 2026 Garant DevLab (LHM-owned implementation only)
+           2021 Vasily (pynvraw PowerMonitor ABI declarations)
+License: MIT
+Comment:
+ MIT applies to LHM-owned expression and the adapted pynvraw declarations
+ under their respective grants. Other upstream ABI notices retain their scope.
+ NVML ABI provenance is documented against header13.2.82 from go-nvml
+ a940d4c1109d53b111a8286167638bf43ee8ad0d. The header-specific permission,
+ Disclaimer and US Government notice are retained in legal/nvidia/ and in
+ applicable internal code comments. The go-nvml wrapper is Apache-2.0.
+ Public NvAPI definitions are compared with MIT NVIDIA headers. LACT is
+ attributed for the thermals and voltage reference. PowerMonitor adapts the
+ ABI declarations from pynvraw revision 9a860c547256cfc6f527bf4be3aeeed27d95fd85
+ and uses saved Linux measurements to corroborate the board channel data.
+ The installed driver has its own terms.
+
+Files: hardware-profiles/pm-formats/amd-renoir-00370005.json
+       src/sensors/RenoirPmTable.cpp
+Copyright: 2026 Garant DevLab (LHM-owned expression only)
+License: MIT
+Comment:
+ The Renoir replay map was reconstructed from public ABI facts in
+ mann1x/ryzen_monitor_ng revision bcdd3e35e0f911c216dd23c655717a9d8ac89905.
+ The retained LHM Qt decoder and projection use the existing replay
+ format and SensorIds. The 2212-byte minimum is an archive compatibility
+ threshold. Linux GPU metrics and q0 are separate live interfaces.
+ See legal/PM-REFERENCE-NOTICES.md for the pinned references and terms.
+
+Files: hardware-profiles/pm-formats/amd-vermeer-00380805.json
+       src/sensors/SmuPmTable.cpp
+Copyright: 2026 Garant DevLab (LHM-owned expression only)
+License: MIT
+Comment:
+ The Vermeer live map was regenerated using published word indices from
+ hattedsquirrel/ryzen_monitor revision 7529c7cfc2688d9781912c84adfc0343d83dc78c.
+ The mapping was checked against 92 owned Linux frames from a Ryzen 9 5950X.
+ The decoder uses the published mathematical relationship for estimated EDC.
+ See legal/PM-REFERENCE-NOTICES.md for the pinned references and terms.
+
+Files: docs/legal/nvidia/NVML-13.2.82-NOTICE.txt
+Copyright: 1993-2026 NVIDIA Corporation
+License: LicenseRef-NVML-Header-Notice
+Comment:
+ Exact preserved header-specific permission and required disclaimers are in
+ this file; legal/nvidia/NVML-13.2.82-NOTICE.txt is installed for recipients.
+
+Files: docs/legal/nvidia/NVIDIA-NVAPI-HEADERS-MIT.txt
+Copyright: 2019-2026 NVIDIA CORPORATION & AFFILIATES
+License: MIT
+
+Files: docs/legal/nvidia/LACT-v0.10.1-MIT.txt
+Copyright: 2023 Ilya Zlobintsev
+License: MIT
+Comment:
+ Retained for documented reference use; expressive incorporation into LHM
+ has not been established. PowerMonitor is not attributed to LACT.
+
+Files: docs/legal/nvidia/PYNVRAW-REFERENCE-MIT.txt
+Copyright: 2021 Vasily
+License: MIT
+Comment:
+ Retained for the PowerMonitor ABI declarations adapted from the pinned
+ pynvraw revision.
+
+Files: docs/legal/components/qttranslations/translations/qtbase_de.ts
+       docs/legal/components/qttranslations/translations/qtbase_ru.ts
+       docs/legal/components/qttranslations/translations/qtbase_fr.ts
+       docs/legal/components/qttranslations/translations/qtbase_es.ts
+       docs/legal/components/qttranslations/translations/qtbase_zh_CN.ts
+       docs/legal/components/qttranslations/translations/qtbase_ar.ts
+       docs/legal/components/qttranslations/translations/qtbase_en.generated.ts
+Copyright: The Qt Company Ltd. and contributors; distribution attribution lists2017-2021
+License: BSD-3-Clause
+Comment:
+ These sources reproduce the actual merged Qt6.10.2 translation input catalogs
+ byte for byte. The exact upstream Translations build SBOM assigns
+ QT_COMMERCIAL_OR_BSD3, mapped by the matching Qt helper to BSD-3-Clause or
+ commercial terms. This specific mapping is used rather than broad conflicting
+ distro GPL-with-exception metadata. legal/QT-TRANSLATIONS-NOTICE.md and the
+ complete BSD3 text accompany the binary. This licenses no LHM-owned strings.
+
+Files: docs/legal/components/qttranslations/translations/CMakeLists.txt
+       docs/legal/components/qttranslations/QtPublicSbomLicenseHelpers.cmake
+Copyright: 2022-2024 The Qt Company Ltd.
+License: BSD-3-Clause
+
+Files: docs/legal/components/khronos/GLES2-MIT-NOTICE.txt
+Copyright: 2013-2020 The Khronos Group Inc.
+License: MIT
+Comment:
+ Exact installed GLES2/gl2.h copyright and SPDX MIT reference with full MIT text.
+ EGL headers/gl2platform.h have Apache2 terms; khrplatform.h retains its full
+ separate MIT-style Materials grant. Runtime EGL/GLES libraries are external.
+
+Files: docs/legal/components/khronos/khrplatform.h
+Copyright: 2008-2018 The Khronos Group Inc.
+License: MIT-Khronos-Materials
+
+Files: docs/legal/components/kernel/AMDGPU-NOTICES.txt
+Copyright: See preserved per-file copyright and license blocks in this notice collection
+License: LicenseRef-Preserved-Third-Party-Notices
+Comment:
+ Exact original notice blocks from the full AMD source subtree are retained,
+ including MIT, GPLv2 and GPL/MIT alternatives. This broader set does not assert
+ every source file was linked into the binary. Only AMDGPU43 is shipped.
+ The source release includes the complete exact kernel source, both patches,
+ configuration/interfaces and compilation/install recipe. The application
+ license decision does not relicense this mixed-terms component.
+
+Files: docs/legal/pm/upstream/RyzenAdj/*
+       docs/legal/pm/upstream/ryzen_monitor/*
+Copyright: See exact preserved per-file upstream notices; no LHM incorporation finding
+License: LicenseRef-Preserved-Third-Party-Notices
+Comment:
+ RyzenAdj root license is LGPLv3; API marker says LGPL, main.c GPL-2.0.
+ ryzen_monitor examined C files explicitly say GPLv3-or-later while root
+ LICENSE contains AGPLv3. Both statements are retained as reference evidence;
+ this inventory does not select one license for all upstream or LHM material.
+
+Files: docs/legal/components/licenses/*
+       docs/legal/components/kernel/LICENSES/*
+       docs/legal/components/qttranslations/LICENSES/*
+       docs/legal/components/ryzen_smu/COPYING.upstream
+       docs/legal/pm/upstream/GPL-3.0.txt
+Copyright: See preserved license texts and their original copyright statements
+License: LicenseRef-Preserved-Third-Party-Notices
+Comment:
+ License documents are preserved verbatim with their own copying conditions.
+ Their presence does not impose a blanket license on LHM.
+
+License: CC-BY-4.0
+ The 42 inventoried image files are licensed under Creative Commons Attribution 4.0
+ International by Garant DevLab to the extent the licensor holds applicable
+ rights. The original 31 icons were Generated with ChatGPT. The application
+ icon and splash were supplied as existing artwork by the author.
+ .
+ Give appropriate credit to Garant DevLab, provide a link to the license,
+ and indicate modifications as required by the license. The full legal code
+ governs; this summary does not replace it.
+ .
+ https://creativecommons.org/licenses/by/4.0/
+ https://creativecommons.org/licenses/by/4.0/legalcode.en
+ .
+ Suggested credit: Linux Hardware Monitor image resources - Garant DevLab -
+ CC BY 4.0. Retain Generated with ChatGPT for the original 31 icons.
+ This grant does not apply to other resources or
+ relicense third-party material.
+
+License: LicenseRef-NVML-Header-Notice
+ The exact NVIDIA header permission, Disclaimer and U.S. Government End Users
+ Notice are preserved in legal/nvidia/NVML-13.2.82-NOTICE.txt. The full original
+ wording applies within its actual scope and is not replaced by this reference.
+
+License: LicenseRef-Preserved-Third-Party-Notices
+ This is a collection marker, not a new license or grant. Each original text
+ retains its own terms, scope and copyright. Full applicable GPL2/GPL3/LGPL2.1/
+ LGPL3, AGPL3, MIT, BSD3, Apache2 and upstream notices are preserved alongside.
+
+License: GPL-2.0-only
+ The complete GNU GPL version2 is supplied in
+ legal/components/licenses/GPL-2.0-only.txt. The existing GPL-2.0 SPDX marker
+ means version2 only. This reference grants no rights to unrelated own code.
+
+License: LGPL-2.1-or-later
+ The complete GNU LGPL version2.1 is supplied in
+ legal/components/licenses/LGPL-2.1-only.txt. Permission to use any later
+ version is stated in the component's original source notice.
+
+License: BSD-3-Clause
+ The full unmodified BSD3 conditions and disclaimer are supplied in
+ legal/components/qttranslations/LICENSES/BSD-3-Clause.txt together with
+ the relevant Qt attribution in legal/QT-TRANSLATIONS-NOTICE.md.
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
+ .
+ The exact NVIDIA, LACT and pynvraw notice variants and attribution are also
+ preserved individually in legal/nvidia/ and remain authoritative for their
+ own material.
+
+License: MIT-Khronos-Materials
+ The full exact Materials permission, attribution and disclaimer are preserved
+ in legal/components/khronos/KHRPLATFORM-NOTICE.txt. It applies to that header material;
+ it is not a license assignment for LHM code or image resources.

@@ -1,0 +1,507 @@
+--- a/drivers/gpu/drm/amd/pm/inc/amdgpu_dpm.h
++++ b/drivers/gpu/drm/amd/pm/inc/amdgpu_dpm.h
+@@ -330,6 +330,15 @@
+ #define OD_OPS_SUPPORT_FAN_ZERO_RPM_STOP_TEMP_RETRIEVE	BIT(12)
+ #define OD_OPS_SUPPORT_FAN_ZERO_RPM_STOP_TEMP_SET	BIT(13)
+ 
++bool amdgpu_renoir_q0_supported(struct amdgpu_device *adev);
++bool amdgpu_renoir_q0_active(struct amdgpu_device *adev);
++void amdgpu_renoir_q0_invalidate(struct amdgpu_device *adev);
++u64 amdgpu_renoir_q0_begin(struct amdgpu_device *adev, int reset_counter);
++u64 amdgpu_renoir_q0_sequence(struct amdgpu_device *adev);
++u64 amdgpu_renoir_q0_publish(struct amdgpu_device *adev, u64 generation,
++			    int reset_counter, u64 monotonic_ns, u64 boottime_ns,
++			    u16 vdd_tdc, u16 soc_tdc);
++
+ struct amdgpu_pm {
+ 	struct mutex		mutex;
+ 	u32                     current_sclk;
+--- a/drivers/gpu/drm/amd/pm/inc/amdgpu_pm.h
++++ b/drivers/gpu/drm/amd/pm/inc/amdgpu_pm.h
+@@ -74,6 +74,7 @@
+ 	device_attr_id__thermal_throttling_logging,
+ 	device_attr_id__apu_thermal_cap,
+ 	device_attr_id__gpu_metrics,
++	device_attr_id__renoir_tdc_snapshot,
+ 	device_attr_id__smartshift_apu_power,
+ 	device_attr_id__smartshift_dgpu_power,
+ 	device_attr_id__smartshift_bias,
+--- a/drivers/gpu/drm/amd/pm/amdgpu_pm.c
++++ b/drivers/gpu/drm/amd/pm/amdgpu_pm.c
+@@ -28,12 +28,14 @@
+ #include "amdgpu_pm.h"
+ #include "amdgpu_dpm.h"
+ #include "atom.h"
++#include <linux/dmi.h>
+ #include <linux/pci.h>
+ #include <linux/hwmon.h>
+ #include <linux/hwmon-sysfs.h>
+ #include <linux/nospec.h>
+ #include <linux/pm_runtime.h>
+ #include <asm/processor.h>
++#include <drm/drm_drv.h>
+ 
+ #define MAX_NUM_OF_FEATURES_PER_SUBSET		8
+ #define MAX_NUM_OF_SUBSETS			8
+@@ -1774,6 +1776,145 @@
+ 	return size;
+ }
+ 
++static char *lhm_renoir_build = "ubuntu-7.0.0-43.43-amdgpu-renoir-tdc.1";
++module_param(lhm_renoir_build, charp, 0444);
++MODULE_PARM_DESC(lhm_renoir_build, "Build identity of the optional Renoir TDC module");
++
++/* The TDC snapshot reader takes no runtime-PM reference. */
++bool amdgpu_renoir_q0_supported(struct amdgpu_device *adev)
++{
++	const struct pci_dev *pdev = adev->pdev;
++
++	return pdev->vendor == PCI_VENDOR_ID_ATI && pdev->device == 0x1636 &&
++	       !pci_domain_nr(pdev->bus) && pdev->bus->number == 6 &&
++	       pdev->devfn == PCI_DEVFN(0, 0) &&
++	       dmi_match(DMI_BOARD_VENDOR, "ASUSTeK COMPUTER INC.") &&
++	       dmi_match(DMI_BOARD_NAME, "G713IC") &&
++	       dmi_match(DMI_BIOS_VERSION, "G713IC.329") &&
++	       pdev->subsystem_vendor == 0x1043 && pdev->subsystem_device == 0x112c &&
++	       pdev->revision == 0xc6 && READ_ONCE(adev->pm.fw_version) == 0x00374b00 &&
++	       !amdgpu_sriov_vf(adev);
++}
++
++bool amdgpu_renoir_q0_active(struct amdgpu_device *adev)
++{
++	return !READ_ONCE(adev->no_hw_access) && !READ_ONCE(adev->in_suspend) &&
++	       READ_ONCE(adev->pm.dpm_enabled) && !amdgpu_in_reset(adev) &&
++	       pm_runtime_active(adev->dev);
++}
++
++/*
++ * Only the qualified PCI function can own this slot. Keep the snapshot
++ * private to AMDGPU so replacing this module does not change shared types.
++ */
++struct amdgpu_renoir_tdc_snapshot {
++	struct amdgpu_device *owner;
++	u64 generation;
++	u64 sequence;
++	u64 monotonic_ns;
++	u64 boottime_ns;
++	int reset_counter;
++	u16 vdd_tdc, soc_tdc;
++};
++
++static DEFINE_SPINLOCK(renoir_q0_lock);
++static struct amdgpu_renoir_tdc_snapshot renoir_q0;
++
++void amdgpu_renoir_q0_invalidate(struct amdgpu_device *adev)
++{
++	spin_lock(&renoir_q0_lock);
++	if (renoir_q0.owner == adev) {
++		u64 generation = renoir_q0.generation;
++
++		renoir_q0 = (struct amdgpu_renoir_tdc_snapshot) {
++			.generation = generation,
++		};
++	}
++	spin_unlock(&renoir_q0_lock);
++}
++
++u64 amdgpu_renoir_q0_begin(struct amdgpu_device *adev, int reset_counter)
++{
++	u64 generation;
++
++	spin_lock(&renoir_q0_lock);
++	if (renoir_q0.owner != adev || renoir_q0.reset_counter != reset_counter) {
++		renoir_q0 = (struct amdgpu_renoir_tdc_snapshot) {
++			.owner = adev,
++			.generation = max(ktime_get_boottime_ns(), renoir_q0.generation + 1),
++			.reset_counter = reset_counter,
++		};
++	}
++	generation = renoir_q0.generation;
++	spin_unlock(&renoir_q0_lock);
++	return generation;
++}
++
++u64 amdgpu_renoir_q0_sequence(struct amdgpu_device *adev)
++{
++	u64 sequence;
++
++	spin_lock(&renoir_q0_lock);
++	sequence = renoir_q0.owner == adev ? renoir_q0.sequence : 0;
++	spin_unlock(&renoir_q0_lock);
++	return sequence;
++}
++
++u64 amdgpu_renoir_q0_publish(struct amdgpu_device *adev, u64 generation,
++			    int reset_counter, u64 monotonic_ns, u64 boottime_ns,
++			    u16 vdd_tdc, u16 soc_tdc)
++{
++	u64 sequence = 0;
++
++	spin_lock(&renoir_q0_lock);
++	if (renoir_q0.owner == adev && renoir_q0.generation == generation &&
++	    amdgpu_renoir_q0_active(adev) &&
++	    reset_counter == atomic_read(&adev->gpu_reset_counter)) {
++		sequence = ++renoir_q0.sequence;
++		renoir_q0.monotonic_ns = monotonic_ns;
++		renoir_q0.boottime_ns = boottime_ns;
++		renoir_q0.vdd_tdc = vdd_tdc;
++		renoir_q0.soc_tdc = soc_tdc;
++	}
++	spin_unlock(&renoir_q0_lock);
++	return sequence;
++}
++
++static ssize_t amdgpu_get_renoir_tdc_snapshot(struct device *dev,
++					   struct device_attribute *attr,
++					   char *buf)
++{
++	struct drm_device *ddev = dev_get_drvdata(dev);
++	struct amdgpu_device *adev = drm_to_adev(ddev);
++	struct amdgpu_renoir_tdc_snapshot frame;
++	ssize_t ret;
++	int idx;
++
++	if (!drm_dev_enter(ddev, &idx))
++		return -ENODEV;
++
++	spin_lock(&renoir_q0_lock);
++	frame = renoir_q0;
++	if (!amdgpu_renoir_q0_supported(adev))
++		ret = -ENODEV;
++	else if (!amdgpu_renoir_q0_active(adev))
++		ret = -EAGAIN;
++	else if (frame.owner != adev || !frame.sequence ||
++		 frame.reset_counter != atomic_read(&adev->gpu_reset_counter))
++		ret = -ENODATA;
++	else
++		ret = 0;
++	spin_unlock(&renoir_q0_lock);
++
++	if (!ret)
++		ret = sysfs_emit(buf, "1 %llu %llu %llu %llu %u %u\n",
++				 frame.generation, frame.sequence, frame.monotonic_ns,
++				 frame.boottime_ns, frame.vdd_tdc, frame.soc_tdc);
++
++	drm_dev_exit(idx);
++	return ret;
++}
++
+ static int amdgpu_show_powershift_percent(struct device *dev,
+ 					char *buf, enum amd_pp_sensors sensor)
+ {
+@@ -2591,6 +2732,7 @@
+ 	AMDGPU_DEVICE_ATTR_RW(thermal_throttling_logging,		ATTR_FLAG_BASIC|ATTR_FLAG_ONEVF),
+ 	AMDGPU_DEVICE_ATTR_RW(apu_thermal_cap,				ATTR_FLAG_BASIC|ATTR_FLAG_ONEVF),
+ 	AMDGPU_DEVICE_ATTR_RO(gpu_metrics,				ATTR_FLAG_BASIC|ATTR_FLAG_ONEVF),
++	AMDGPU_DEVICE_ATTR_RO(renoir_tdc_snapshot,			ATTR_FLAG_BASIC),
+ 	AMDGPU_DEVICE_ATTR_RO(smartshift_apu_power,			ATTR_FLAG_BASIC,
+ 			      .attr_update = ss_power_attr_update),
+ 	AMDGPU_DEVICE_ATTR_RO(smartshift_dgpu_power,			ATTR_FLAG_BASIC,
+@@ -2672,6 +2814,9 @@
+ 			dev_attr->attr.mode &= ~S_IWUGO;
+ 			dev_attr->store = NULL;
+ 		}
++	} else if (DEVICE_ATTR_IS(renoir_tdc_snapshot)) {
++		if (!amdgpu_renoir_q0_supported(adev))
++			*states = ATTR_STATE_UNSUPPORTED;
+ 	} else if (DEVICE_ATTR_IS(gpu_metrics)) {
+ 		if (gc_ver < IP_VERSION(9, 1, 0))
+ 			*states = ATTR_STATE_UNSUPPORTED;
+--- a/drivers/gpu/drm/amd/pm/swsmu/amdgpu_smu.c
++++ b/drivers/gpu/drm/amd/pm/swsmu/amdgpu_smu.c
+@@ -2145,6 +2145,8 @@
+ 	struct smu_context *smu = adev->powerplay.pp_handle;
+ 	int i, ret;
+ 
++	amdgpu_renoir_q0_invalidate(adev);
++
+ 	if (amdgpu_sriov_multi_vf_mode(adev))
+ 		return 0;
+ 
+@@ -2212,6 +2214,8 @@
+ 	int ret;
+ 	uint64_t count;
+ 
++	amdgpu_renoir_q0_invalidate(adev);
++
+ 	if (amdgpu_sriov_multi_vf_mode(adev))
+ 		return 0;
+ 
+@@ -2248,6 +2252,8 @@
+ 	struct amdgpu_device *adev = ip_block->adev;
+ 	struct smu_context *smu = adev->powerplay.pp_handle;
+ 
++	amdgpu_renoir_q0_invalidate(adev);
++
+ 	if (amdgpu_sriov_multi_vf_mode(adev))
+ 		return 0;
+ 
+@@ -3690,6 +3696,7 @@
+ 	/* If cached table is valid, return it */
+ 	if (smu_driver_table_is_valid(gpu_metrics_table)) {
+ 		*table = gpu_metrics_table->cache.buffer;
++		renoir_q0_trace_cache(smu, *table, gpu_metrics_table->cache.size);
+ 		return gpu_metrics_table->cache.size;
+ 	}
+ 
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.c
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.c
+@@ -31,6 +31,23 @@
+ #include "renoir_ppt.h"
+ #include "smu_cmn.h"
+ 
++#define CREATE_TRACE_POINTS
++#include "renoir_q0_trace.h"
++
++static_assert(sizeof(SmuMetrics_t) == 0x94);
++static_assert(sizeof(struct gpu_metrics_v2_2) == 128);
++static_assert(offsetof(struct gpu_metrics_v2_2, system_clock_counter) == 32);
++#define CHECK_Q0_FIELD(member, offset)					\
++	static_assert(offsetof(SmuMetrics_t, member) == (offset));	\
++	static_assert(__same_type(((SmuMetrics_t *)0)->member, u16))
++
++CHECK_Q0_FIELD(VddTdcValue, 0x88);
++CHECK_Q0_FIELD(SocTdcValue, 0x8a);
++CHECK_Q0_FIELD(VddEdcValue, 0x8c);
++CHECK_Q0_FIELD(SocEdcValue, 0x8e);
++
++#undef CHECK_Q0_FIELD
++
+ /*
+  * DO NOT use these for err/warn/info/debug messages.
+  * Use dev_err, dev_warn, dev_info and dev_dbg instead.
+@@ -1362,18 +1379,75 @@
+ 
+ }
+ 
++static bool renoir_q0_trace_enabled(struct smu_context *smu)
++{
++	return trace_amdgpu_renoir_q0_metrics_enabled() &&
++	       !READ_ONCE(smu->adev->no_hw_access) &&
++	       amdgpu_renoir_q0_supported(smu->adev);
++}
++
++void renoir_q0_trace_cache(struct smu_context *smu, const void *table, size_t size)
++{
++	const struct gpu_metrics_v2_2 *metrics = table;
++
++	if (!renoir_q0_trace_enabled(smu) || size != sizeof(*metrics) ||
++	    metrics->common_header.format_revision != 2 ||
++	    metrics->common_header.content_revision != 2)
++		return;
++
++	trace_amdgpu_renoir_q0_metrics(pci_name(smu->adev->pdev),
++				      smu->adev->pm.fw_version,
++				      amdgpu_renoir_q0_sequence(smu->adev),
++				      metrics->system_clock_counter, 0, 0, NULL);
++}
++
+ static ssize_t renoir_get_gpu_metrics(struct smu_context *smu,
+ 				      void **table)
+ {
+ 	struct gpu_metrics_v2_2 *gpu_metrics =
+ 		(struct gpu_metrics_v2_2 *)smu_driver_table_ptr(
+ 			smu, SMU_DRIVER_TABLE_GPU_METRICS);
++	struct amdgpu_device *adev = smu->adev;
++	struct renoir_q0_words words;
+ 	SmuMetrics_t metrics;
++	u64 generation = 0, sequence = 0, monotonic_ns = 0;
++	int reset_counter = 0;
++	bool publish = amdgpu_renoir_q0_supported(adev) && amdgpu_renoir_q0_active(adev);
+ 	int ret = 0;
++	bool capture = renoir_q0_trace_enabled(smu);
++
++	if (publish) {
++		reset_counter = atomic_read(&adev->gpu_reset_counter);
++		generation = amdgpu_renoir_q0_begin(adev, reset_counter);
++	}
+ 
+ 	ret = smu_cmn_get_metrics_table(smu, &metrics, true);
+-	if (ret)
++	if (ret) {
++		if (capture)
++			trace_amdgpu_renoir_q0_metrics(pci_name(smu->adev->pdev),
++						      smu->adev->pm.fw_version,
++						      amdgpu_renoir_q0_sequence(smu->adev),
++						      0, 0, ret, NULL);
+ 		return ret;
++	}
++
++	if (publish)
++		monotonic_ns = ktime_get_ns();
++	if (capture) {
++		words = (struct renoir_q0_words) {
++			.vdd_tdc = metrics.VddTdcValue,
++			.soc_tdc = metrics.SocTdcValue,
++			.vdd_edc = metrics.VddEdcValue,
++			.soc_edc = metrics.SocEdcValue,
++			.gfx_temp = metrics.GfxTemperature,
++			.soc_temp = metrics.SocTemperature,
++			.socket_power = metrics.CurrentSocketPower,
++			.cpu_power = metrics.Power[0],
++			.soc_power = metrics.Power[1],
++			.uclk = metrics.ClockFrequency[CLOCK_UMCCLK],
++			.fclk = metrics.ClockFrequency[CLOCK_FCLK],
++		};
++	}
+ 
+ 	smu_cmn_init_soft_gpu_metrics(gpu_metrics, 2, 2);
+ 
+@@ -1421,10 +1495,22 @@
+ 
+ 	gpu_metrics->system_clock_counter = ktime_get_boottime_ns();
+ 
++	if (publish)
++		sequence = amdgpu_renoir_q0_publish(adev, generation, reset_counter,
++						    monotonic_ns, gpu_metrics->system_clock_counter,
++						    metrics.VddTdcValue, metrics.SocTdcValue);
++
+ 	*table = (void *)gpu_metrics;
+ 
+ 	smu_driver_table_update_cache_time(smu, SMU_DRIVER_TABLE_GPU_METRICS);
+ 
++	if (capture && sequence && renoir_q0_trace_enabled(smu))
++		trace_amdgpu_renoir_q0_metrics(pci_name(smu->adev->pdev),
++					      smu->adev->pm.fw_version,
++					      sequence,
++					      gpu_metrics->system_clock_counter,
++					      sizeof(metrics), 0, &words);
++
+ 	return sizeof(struct gpu_metrics_v2_2);
+ }
+ 
+--- a/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.h
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_ppt.h
+@@ -24,6 +24,7 @@
+ #define __RENOIR_PPT_H__
+ 
+ extern void renoir_set_ppt_funcs(struct smu_context *smu);
++void renoir_q0_trace_cache(struct smu_context *smu, const void *table, size_t size);
+ 
+ /* UMD PState Renoir Msg Parameters in MHz */
+ #define RENOIR_UMD_PSTATE_GFXCLK       700
+--- /dev/null
++++ b/drivers/gpu/drm/amd/pm/swsmu/smu12/renoir_q0_trace.h
+@@ -0,0 +1,80 @@
++/* SPDX-License-Identifier: MIT */
++#undef TRACE_SYSTEM
++#define TRACE_SYSTEM amdgpu_renoir_q0
++
++#ifndef _RENOIR_Q0_WORDS_H
++#define _RENOIR_Q0_WORDS_H
++#include <linux/types.h>
++
++struct renoir_q0_words {
++	u16 vdd_tdc;
++	u16 soc_tdc;
++	u16 vdd_edc;
++	u16 soc_edc;
++	u16 gfx_temp;
++	u16 soc_temp;
++	u16 socket_power;
++	u16 cpu_power;
++	u16 soc_power;
++	u16 uclk;
++	u16 fclk;
++};
++#endif
++
++#if !defined(_RENOIR_Q0_TRACE_H) || defined(TRACE_HEADER_MULTI_READ)
++#define _RENOIR_Q0_TRACE_H
++
++#include <generated/utsrelease.h>
++#include <linux/ktime.h>
++#include <linux/tracepoint.h>
++
++TRACE_EVENT(amdgpu_renoir_q0_metrics,
++	TP_PROTO(const char *bdf, u32 smc, u64 sequence, u64 gpu_ns,
++		 u16 size, int error, const struct renoir_q0_words *words),
++	TP_ARGS(bdf, smc, sequence, gpu_ns, size, error, words),
++
++	TP_STRUCT__entry(
++		__string(bdf, bdf)
++		__string(build, UTS_RELEASE)
++		__field(u32, smc)
++		__field(u64, seq)
++		__field(u64, mono_ns)
++		__field(u64, gpu_ns)
++		__field(u16, bytes)
++		__field(int, error)
++		__field_struct(struct renoir_q0_words, sample)
++	),
++
++	TP_fast_assign(
++		__assign_str(bdf);
++		__assign_str(build);
++		__entry->smc = smc;
++		__entry->seq = sequence;
++		__entry->mono_ns = ktime_get_ns();
++		__entry->gpu_ns = gpu_ns;
++		__entry->bytes = size;
++		__entry->error = error;
++		__entry->sample = words ? *words : (struct renoir_q0_words){};
++	),
++
++	TP_printk("bdf=%s build=%s smc=0x%08x status=%s error=%d seq=%llu mono_ns=%llu gpu_ns=%llu bytes=%u "
++		  "vdd_tdc=%u/0x%04x soc_tdc=%u/0x%04x vdd_edc=%u/0x%04x soc_edc=%u/0x%04x "
++		  "gfx_temp=%u soc_temp=%u socket_power=%u cpu_power=%u soc_power=%u uclk=%u fclk=%u",
++		  __get_str(bdf), __get_str(build), __entry->smc,
++		  __entry->error ? "error" : __entry->bytes ? "fresh" : "cache",
++		  __entry->error, __entry->seq, __entry->mono_ns, __entry->gpu_ns,
++		  __entry->bytes, __entry->sample.vdd_tdc, __entry->sample.vdd_tdc,
++		  __entry->sample.soc_tdc, __entry->sample.soc_tdc,
++		  __entry->sample.vdd_edc, __entry->sample.vdd_edc,
++		  __entry->sample.soc_edc, __entry->sample.soc_edc,
++		  __entry->sample.gfx_temp, __entry->sample.soc_temp,
++		  __entry->sample.socket_power, __entry->sample.cpu_power,
++		  __entry->sample.soc_power, __entry->sample.uclk, __entry->sample.fclk)
++);
++#endif
++
++#undef TRACE_INCLUDE_PATH
++#define TRACE_INCLUDE_PATH ../../drivers/gpu/drm/amd/pm/swsmu/smu12
++#undef TRACE_INCLUDE_FILE
++#define TRACE_INCLUDE_FILE renoir_q0_trace
++#include <trace/define_trace.h>
+--- /dev/null
++++ b/Documentation/ABI/testing/sysfs-driver-amdgpu-renoir-tdc
+@@ -0,0 +1,39 @@
++What:		/sys/bus/pci/devices/<BDF>/renoir_tdc_snapshot
++Date:		November 2026
++Description:
++		Read-only snapshot for the qualified Renoir iGPU on ASUS G713IC
++		(BIOS G713IC.329, SMC 55.75.0, see amdgpu_renoir_q0_supported).
++		The parent PCI function identifies the device.
++
++		Version 1 emits seven unsigned decimal integers separated by
++		single spaces, followed by LF:
++
++		  1 generation sequence monotonic_ns system_clock_counter vdd_tdc_ma soc_tdc_ma
++
++		The two uint16 currents are in milliamperes. They are the
++		VddTdcValue and SocTdcValue from the same firmware sample. The
++		firmware measurement window is unknown. Zero and 65535 are
++		raw values and are not availability indicators.
++
++		The driver publishes after a successful normal SMU metrics
++		table transfer and CPU copy when refreshing gpu_metrics.
++		system_clock_counter is the CLOCK_BOOTTIME timestamp of the
++		matching gpu_metrics projection. monotonic_ns is the
++		CLOCK_MONOTONIC timestamp of the CPU snapshot. Timestamps,
++		generation and sequence are uint64. All are nonzero.
++
++		Compare (generation, sequence) within the same boot and PCI
++		function. Repeated reads may return the same pair. A new
++		sequence within a generation identifies a new publication, and
++		gaps are permitted. A generation change invalidates the
++		previous session (suspend/resume, reset, or rebind). The first
++		successful frame of a new generation is usable. Generation is
++		a CLOCK_BOOTTIME-based increasing token.
++
++		The file is absent on unsupported devices or without this ABI.
++		EAGAIN indicates that access is suspended or the device is not
++		active, ENODATA that no snapshot is available in the current
++		generation, and ENODEV that the device is gone or unsupported.
++		The file can return a cached frame while the device is active;
++		consumers must apply their own freshness policy. A read will
++		neither request a firmware transfer nor wake the device.

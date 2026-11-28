@@ -1,0 +1,30 @@
+[Unit]
+Description=Linux Hardware Monitor Vermeer RSMU core temperatures
+Requires=systemd-logind.service
+After=systemd-logind.service
+ConditionKernelVersion=7.0.0-43-generic
+
+[Service]
+Type=exec
+EnvironmentFile=/etc/linux-hw-monitor/rsmu.conf
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/linux-hw-monitor/rsmu/collect.py --allow-uid ${LHM_RSMU_UID}
+RuntimeDirectory=lhm-rsmu-diagnostic
+RuntimeDirectoryMode=0755
+TimeoutStopSec=8s
+User=root
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_MODULE CAP_SYS_RAWIO
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+DevicePolicy=closed
+DeviceAllow=/dev/mem r
+SystemCallFilter=~@raw-io
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

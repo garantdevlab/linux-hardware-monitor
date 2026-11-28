@@ -1,0 +1,32 @@
+[Unit]
+Description=Linux Hardware Monitor Renoir UMC timing snapshot
+Wants=systemd-udevd.service
+After=systemd-journald.service systemd-udevd.service systemd-udev-trigger.service dkms.service
+Before=systemd-user-sessions.service display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/usr/bin/grep -Fxq G713IC /sys/class/dmi/id/board_name
+ExecCondition=/usr/bin/grep -Fxq G713IC.329 /sys/class/dmi/id/bios_version
+ExecStartPre=/usr/bin/udevadm wait --timeout=10 --initialized=yes /sys/devices/virtual/dmi/id
+ExecStart=/usr/sbin/lhm-renoir-umc-snapshot
+RuntimeDirectory=lhm-umc
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=30s
+
+User=root
+CapabilityBoundingSet=CAP_SYS_MODULE
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

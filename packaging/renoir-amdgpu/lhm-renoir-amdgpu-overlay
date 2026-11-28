@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+release=7.0.0-43-generic
+build=ubuntu-7.0.0-43.43-amdgpu-renoir-tdc.1
+data=/usr/lib/lhm/amdgpu-renoir-stock
+gpu=/sys/bus/pci/devices/0000:06:00.0
+modules="/lib/modules/$release"
+vendor="$modules/kernel/drivers/gpu/drm/amd/amdgpu/amdgpu.ko.zst"
+overlay="$modules/updates/lhm-renoir/amdgpu.ko"
+initrd="/boot/initrd.img-$release"
+fallback="$initrd.lhm-stock"
+state=/var/lib/lhm/amdgpu-renoir-stock/activation
+
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+sudo_required() { test "$(id -u)" -eq 0 || fail "Run this action with sudo."; }
+rebuild_module_indexes() (
+    # depmod creates new index files using the inherited mask. Keep this
+    # permission change local: keys and rollback files retain the caller's mask.
+    umask 022
+    depmod "$@"
+)
+selected() {
+    local module
+    module=$(modinfo -k "$release" -n amdgpu) || return 1
+    realpath -e -- "$module"
+}
+contains_module() {
+    awk -v path="${1#/}" '
+        {sub(/^\.\//, ""); sub(/^usr\//, ""); sub(/\.(zst|xz|gz)$/, "")}
+        $0 == path {found=1}
+        END {exit !found}'
+}
+has_stock_initrd() {
+    local listing
+    listing=$(lsinitramfs "$1") || return 1
+    grep -Eq '^(\./)?init$' <<< "$listing" && ! contains_module "$overlay" <<< "$listing"
+}
+restore_stock_initrd() {
+    local saved rebuilt staged
+    saved=$(lsinitramfs "$fallback") || return 1
+    if update-initramfs -u -k "$release" && has_stock_initrd "$initrd"; then
+        rebuilt=$(lsinitramfs "$initrd") || return 1
+        if ! contains_module "${vendor%.zst}" <<< "$saved" ||
+            contains_module "${vendor%.zst}" <<< "$rebuilt"; then
+            return 0
+        fi
+    fi
+    has_stock_initrd "$fallback" || return 1
+    staged=$(mktemp "$initrd.rollback.XXXXXX") || return 1
+    cp -p -- "$fallback" "$staged" && mv -f -- "$staged" "$initrd" && has_stock_initrd "$initrd"
+}
+boot_policy() {
+    local status firmware sig_enforce lockdown
+    status=$(mokutil --sb-state) || return 1
+    firmware=$(od -An -tu1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c) ||
+        return 1
+    sig_enforce=$(cat /sys/module/module/parameters/sig_enforce) || return 1
+    lockdown=$(cat /sys/kernel/security/lockdown) || return 1
+    case "${firmware//[[:space:]]/}" in
+        0)
+            grep -qx 'SecureBoot disabled' <<< "$status" &&
+                test "$sig_enforce" = N && grep -Fq '[none]' <<< "$lockdown" || return 1
+            printf '%s\n' unsigned
+            ;;
+        1)
+            grep -qx 'SecureBoot enabled' <<< "$status" &&
+                ! grep -qi 'validation is disabled' <<< "$status" || return 1
+            if test "$sig_enforce" = Y || grep -Eq '\[(integrity|confidentiality)\]' <<< "$lockdown"; then
+                printf '%s\n' signed
+            else
+                return 1
+            fi
+            ;;
+        *) return 1 ;;
+    esac
+}
+check_release() {
+    test "$(uname -r)" = "$release" &&
+        test "$(cat /proc/version_signature)" = 'Ubuntu 7.0.0-43.43-generic 7.0.14' ||
+        fail "Expected the exact Ubuntu 7.0.0-43.43-generic build."
+}
+check_board() {
+    test "$(cat /sys/class/dmi/id/board_vendor)" = 'ASUSTeK COMPUTER INC.' &&
+        test "$(cat /sys/class/dmi/id/board_name)" = G713IC &&
+        test "$(cat /sys/class/dmi/id/bios_version)" = G713IC.329 &&
+        test "$(cat "$gpu/vendor")" = 0x1002 && test "$(cat "$gpu/device")" = 0x1636 &&
+        test "$(cat "$gpu/subsystem_vendor")" = 0x1043 && test "$(cat "$gpu/subsystem_device")" = 0x112c &&
+        test "$(cat "$gpu/revision")" = 0xc6 ||
+        fail "Board, BIOS, or Radeon identity does not match the ASUS profile."
+}
+check_vendor() { (cd / && sha256sum -c "$data/stock-amdgpu.sha256"); }
+check_owner() {
+    cmp -s -n "$(stat -c %s "$data/amdgpu.ko")" "$data/amdgpu.ko" "$1" ||
+        fail "Module at $1 differs from the package payload."
+}
+
+check_activation() {
+    check_release
+    check_board
+    check_vendor
+    test ! -e "$overlay" && test ! -e "$state" || fail "Complete the previous overlay rollback before installing again."
+    test "$(selected)" = "$(realpath "$vendor")" || fail "Another AMDGPU module already has priority."
+    has_stock_initrd "$initrd" || fail "The current stock initramfs could not be verified."
+    cmp "$data/amdgpu-stock.build-id.note" /sys/module/amdgpu/notes/.note.gnu.build-id
+    test "$(realpath "$gpu/driver")" = /sys/bus/pci/drivers/amdgpu &&
+        test "$(cat "$gpu/fw_version/smc_fw_version")" = 0x00374b00 ||
+        fail "Expected the bound stock AMDGPU with SMC 55.75.0."
+}
+
+stage_module() {
+    test "$(modinfo -F vermagic "$1")" = '7.0.0-43-generic SMP preempt mod_unload modversions ' ||
+        fail "Unexpected module vermagic."
+    if test ! -e "$fallback"; then cp -p -- "$initrd" "$fallback"; fi
+    has_stock_initrd "$fallback" || fail "The saved stock initramfs is incomplete."
+    if ! install -D -m 0644 /dev/null "$state" ||
+        ! install -D -m 0644 "$1" "$overlay" ||
+        ! rebuild_module_indexes -a "$release" || ! test "$(selected)" = "$(realpath "$overlay")" ||
+        ! update-initramfs -u -k "$release" ||
+        ! lsinitramfs "$initrd" | contains_module "$overlay"; then
+        rm -f -- "$overlay"
+        if rebuild_module_indexes -a "$release" && test "$(selected)" = "$(realpath "$vendor")" && restore_stock_initrd; then
+            rm -f -- "$state"
+            fail "Overlay activation failed. The stock module and initramfs were restored."
+        fi
+        fail "Overlay activation failed and the initramfs could not be rebuilt. Boot with module_blacklist=amdgpu and run disable."
+    fi
+    printf '%s\n' "Overlay staged in the initramfs. Reboot the same stock kernel and run verify-loaded."
+}
+
+case "${1:-}" in
+    enable-auto)
+        test "$#" -eq 1 || fail "Usage: $0 enable-auto"
+        sudo_required
+        if ! (check_release && check_board) >/dev/null 2>&1; then
+            printf '%s\n' "LHM TDC: skipped. The running kernel or hardware does not match the ASUS profile."
+            exit 0
+        fi
+        if ! policy=$(boot_policy 2>/dev/null); then
+            printf '%s\n' "LHM TDC: skipped. Firmware and kernel module-signature policy could not be verified."
+            exit 0
+        fi
+        if test -e "$overlay" || test -e "$state"; then
+            test -f "$overlay" && test -f "$state" &&
+                test "$(selected)" = "$(realpath -e -- "$overlay")" &&
+                lsinitramfs "$initrd" | contains_module "$overlay" ||
+                fail "LHM TDC: incomplete module activation. Run sudo lhm-renoir-amdgpu-overlay disable, then retry."
+            check_owner "$overlay"
+            if test "$policy" = signed && test -z "$(modinfo -F signer "$overlay")"; then
+                fail "LHM TDC: the staged module is unsigned. Run sudo lhm-renoir-amdgpu-overlay disable, then retry with an enrolled MOK."
+            fi
+            if "$0" verify-loaded >/dev/null 2>&1; then
+                printf '%s\n' "LHM TDC: the existing AMDGPU overlay is loaded. No reboot is needed."
+            else
+                printf '%s\n' "LHM TDC: AMDGPU overlay is already prepared. Verify it after booting $release."
+            fi
+            exit 0
+        fi
+        if test "$policy" = unsigned; then
+            check_activation
+            printf '%s\n' "LHM TDC: firmware Secure Boot is disabled and the kernel permits unsigned modules."
+            stage_module "$data/amdgpu.ko"
+            exit 0
+        fi
+        key=/var/lib/shim-signed/mok/MOK.priv
+        cert=/var/lib/shim-signed/mok/MOK.der
+        if ! test -s "$key" || ! test -s "$cert" || ! mokutil --test-key "$cert" >/dev/null 2>&1; then
+            printf '%s\n' "LHM TDC: activation needs an enrolled Ubuntu MOK with its local private key." \
+                "See /usr/share/doc/garantdevlab-linux-hw-monitor/RUNTIME.md, then run sudo lhm-renoir-amdgpu-overlay enable-auto."
+            exit 0
+        fi
+        work=$(mktemp -d)
+        trap 'rm -rf -- "$work"' EXIT
+        cp -- "$data/amdgpu.ko" "$work/amdgpu.ko"
+        "$data/sign-file" sha512 "$key" "$cert" "$work/amdgpu.ko"
+        "$0" enable "$work/amdgpu.ko" "$cert"
+        ;;
+    enable)
+        test "$#" -eq 3 || fail "Usage: $0 enable SIGNED_MODULE CERTIFICATE.der"
+        sudo_required
+        test "$(boot_policy)" = signed || fail "Secure Boot signature enforcement could not be verified."
+        check_activation
+        work=$(mktemp -d)
+        trap 'rm -rf -- "$work"' EXIT
+        cp -- "$2" "$work/signed.ko"
+        cp -- "$3" "$work/cert.der"
+        mokutil --test-key "$work/cert.der"
+        openssl x509 -inform DER -in "$work/cert.der" -out "$work/cert.pem"
+        check_owner "$work/signed.ko"
+        python3 - "$data/amdgpu.ko" "$work/signed.ko" "$work/signature.der" <<'PY'
+from pathlib import Path
+import sys
+original, signed, signature = map(Path, sys.argv[1:])
+magic = b"~Module signature appended~\n"
+raw = signed.read_bytes()
+if not raw.endswith(magic):
+    raise SystemExit("Missing kernel module signature")
+end = len(raw) - len(magic) - 12
+size = int.from_bytes(raw[end + 8:end + 12], "big")
+if size <= 0 or end - size != original.stat().st_size or raw[end+2] != 2:
+    raise SystemExit("Invalid module signature layout")
+signature.write_bytes(raw[end - size:end])
+PY
+        openssl cms -verify -binary -inform DER -nointern -certfile "$work/cert.pem" \
+            -content "$data/amdgpu.ko" -in "$work/signature.der" -noverify -out /dev/null
+        stage_module "$work/signed.ko"
+        ;;
+    verify-loaded)
+        check_release
+        check_board
+        test -f "$overlay" && test "$(selected)" = "$(realpath -e -- "$overlay")" ||
+            fail "Overlay is not selected by modprobe."
+        check_owner "$overlay"
+        test "$(cat /sys/module/amdgpu/parameters/lhm_renoir_build)" = "$build" || fail "The loaded module is not the overlay."
+        cmp "$data/amdgpu.build-id.note" /sys/module/amdgpu/notes/.note.gnu.build-id
+        test "$(realpath "$gpu/driver/module")" = /sys/module/amdgpu || fail "Radeon is not using the loaded AMDGPU module."
+        test -r "$gpu/renoir_tdc_snapshot" || fail "TDC endpoint is absent."
+        printf 'Loaded: %s on %s\n' "$build" "$release"
+        ;;
+    disable)
+        sudo_required
+        check_vendor
+        if test -e "$overlay"; then
+            check_owner "$overlay"
+            rm -- "$overlay"
+        fi
+        rebuild_module_indexes -a "$release"
+        test "$(selected)" = "$(realpath "$vendor")" || fail "AMDGPU selection still differs from stock."
+        restore_stock_initrd || fail "Could not verify the stock initramfs after removing the overlay."
+        rm -f -- "$state"
+        printf '%s\n' "Stock module selected. Reboot the same kernel and run verify-stock."
+        ;;
+    verify-stock)
+        check_release
+        check_vendor
+        test "$(selected)" = "$(realpath "$vendor")" &&
+            test ! -e "$overlay" && test ! -e "$state" && test ! -e /sys/module/amdgpu/parameters/lhm_renoir_build &&
+            test ! -e "$gpu/renoir_tdc_snapshot" &&
+            test "$(realpath "$gpu/driver/module")" = /sys/module/amdgpu ||
+            fail "Stock AMDGPU rollback is incomplete."
+        cmp "$data/amdgpu-stock.build-id.note" /sys/module/amdgpu/notes/.note.gnu.build-id
+        printf 'Stock AMDGPU loaded on %s\n' "$release"
+        ;;
+    *) fail "Usage: $0 {enable-auto|enable SIGNED_MODULE CERTIFICATE.der|verify-loaded|disable|verify-stock}" ;;
+esac
