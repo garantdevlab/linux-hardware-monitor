@@ -1,14 +1,8 @@
-# Garant DevLab — Linux Hardware Monitor
+# Linux Hardware Monitor
+
+I started Linux Hardware Monitor for my own Linux systems because I wanted a detailed sensor view like the one I was used to in HWiNFO on Windows. I developed it with assistance from AI coding agents, including OpenAI Codex.
 
 Linux Hardware Monitor is a desktop application built with C++20 and Qt 6 Widgets. On a standard launch, it reads available hwmon sensors through libsensors and distributes the tree of physical devices and measurement types across the visible panels. The table shows current readings and session minimums, maximums, and averages.
-
-## Licensing
-
-Garant DevLab's original Linux Hardware Monitor code is released under the [MIT license](LICENSE), copyright © 2026 Garant DevLab. The license covers the project's own application code, helpers, scripts, profiles, and documentation, with separate terms applying to material that has its own licenses and notices.
-
-The 42 image files in the [complete inventory](docs/legal/RESOURCES.json) (33 original works and 9 derivative PNGs) are licensed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with attribution to **Garant DevLab**. The 31 existing icons retain their **Generated with ChatGPT** attribution. The author supplied the finished application icon and splash artwork. See the [resource notice](docs/legal/RESOURCES-NOTICE.md) for the exact scope, attribution requirements, and full license text.
-
-Third-party code, modules, libraries, and translations retain their original licenses and notices. See the [component registry](docs/legal/COMPONENTS.json) and [third-party notices](docs/legal/NOTICES.md) for the terms that apply to each component.
 
 The shared `SensorModelCoordinator` model defines the table sections and their order. For unambiguous readings, the physical component and measurement type are sufficient. For other readings, the source specifies placement through `SensorPlacement` and an existing `SensorDisplayGroup`. For example, core voltage requests belong in `CoreVid`, power rail readings and PPT/TDC/EDC budgets in `RailPower`, and the memory controller clock in `MemoryController` under RAM. When adding a profile, choose existing categories based on what the readings represent. Sensor identifiers refer to channels independently of their position in the table.
 
@@ -226,3 +220,11 @@ The application reads sensor values as a regular user and provides no hardware c
 A new profile gets up to ten standard tiles once, after initial discovery and the first source readings. The default selection covers CPU temperature and utilization, a core-clock overview heat map, RAM, system drive temperature and I/O, temperature for an already active GPU, and receive and transmit rates for the primary network interface. If those readings are unavailable, the application may substitute available RAM, system drive utilization, or utilization for an already active GPU. The resulting layout may contain fewer than ten tiles. Fresh zero readings are valid. When the physical root drive or primary network interface cannot be identified unambiguously, the corresponding readings are skipped. The selection process uses no additional sources, Polkit prompts, or GPU wake-ups.
 
 The selected readings and visualizations are saved with a flag marking setup complete. Existing profiles are left as configured, including intentionally empty profiles. Clearing the layout or changing the interface language does not restore the initial tiles. An open settings dialog defers automatic selection. Applying its current list, even an empty one, confirms the user's layout. Canceling lets initial selection finish. The chosen startup page remains as configured.
+
+## Licensing
+
+Garant DevLab's original Linux Hardware Monitor code is released under the [MIT license](LICENSE), copyright © 2026 Garant DevLab. The license covers the project's own application code, helpers, scripts, profiles, and documentation, with separate terms applying to material that has its own licenses and notices.
+
+The 42 image files in the [complete inventory](docs/legal/RESOURCES.json) (33 original works and 9 derivative PNGs) are licensed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with attribution to **Garant DevLab**. The 31 existing icons retain their **Generated with ChatGPT** attribution. The author supplied the finished application icon and splash artwork. See the [resource notice](docs/legal/RESOURCES-NOTICE.md) for the exact scope, attribution requirements, and full license text.
+
+Third-party code, modules, libraries, and translations retain their original licenses and notices. See the [component registry](docs/legal/COMPONENTS.json) and [third-party notices](docs/legal/NOTICES.md) for the terms that apply to each component.
