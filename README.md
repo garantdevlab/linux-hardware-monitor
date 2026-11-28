@@ -1,33 +1,22 @@
 # Garant DevLab — Linux Hardware Monitor
 
-Настольное приложение на C++20 и Qt 6 Widgets. При обычном запуске оно читает доступные датчики hwmon через libsensors и распределяет дерево физических устройств и типов измерений по видимым панелям. Таблица показывает текущие значения, минимум, максимум и среднее за сеанс.
+Linux Hardware Monitor is a desktop application built with C++20 and Qt 6 Widgets. On a standard launch, it reads available hwmon sensors through libsensors and distributes the tree of physical devices and measurement types across the visible panels. The table shows current readings and session minimums, maximums, and averages.
 
-## Лицензии
+## Licensing
 
-Собственный код Linux Hardware Monitor от Garant DevLab распространяется под
-[MIT](LICENSE), copyright © 2026 Garant DevLab. Это относится к собственному коду
-приложения, помощникам, сценариям, профилям и документации, кроме материалов
-с отдельными исходными лицензиями и уведомлениями.
+Garant DevLab's original Linux Hardware Monitor code is released under the [MIT license](LICENSE), copyright © 2026 Garant DevLab. The license covers the project's own application code, helpers, scripts, profiles, and documentation, with separate terms applying to material that has its own licenses and notices.
 
-42 файла изображений из [точного перечня](docs/legal/RESOURCES.json)
-(33 исходных работы и 9 производных PNG) распространяются отдельно под
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Атрибуция: **Garant DevLab**.
-Для прежней 31 иконки сохраняется происхождение **Generated with ChatGPT**;
-иконка приложения и заставка предоставлены автором как готовые изображения.
-Точный состав, условия атрибуции и ссылка на полный текст лицензии — в
-[RESOURCES-NOTICE](docs/legal/RESOURCES-NOTICE.md).
+The 42 image files in the [complete inventory](docs/legal/RESOURCES.json) (33 original works and 9 derivative PNGs) are licensed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with attribution to **Garant DevLab**. The 31 existing icons retain their **Generated with ChatGPT** attribution. The author supplied the finished application icon and splash artwork. See the [resource notice](docs/legal/RESOURCES-NOTICE.md) for the exact scope, attribution requirements, and full license text.
 
-Исходные лицензии и уведомления стороннего кода, модулей, библиотек и переводов
-сохраняются. Они перечислены в [реестре компонентов](docs/legal/COMPONENTS.json)
-и [уведомлениях](docs/legal/NOTICES.md); MIT и CC BY 4.0 не заменяют эти условия.
+Third-party code, modules, libraries, and translations retain their original licenses and notices. See the [component registry](docs/legal/COMPONENTS.json) and [third-party notices](docs/legal/NOTICES.md) for the terms that apply to each component.
 
-Секции таблицы задаёт общая модель `SensorModelCoordinator`. Для однозначных показаний достаточно указать физический компонент и тип измерения. Для неоднозначных источник задаёт назначение через `SensorPlacement` и существующий `SensorDisplayGroup`. Например, запросы напряжения ядер относятся к `CoreVid`, измерения питающих линий и бюджеты PPT/TDC/EDC — к `RailPower`, частота контроллера памяти — к `MemoryController` в компоненте ОЗУ. Имена секций и их порядок определяются моделью. Для нового профиля следует подбирать существующие категории по смыслу показаний. Идентификаторы датчиков привязаны к каналам и используются независимо от их положения в таблице.
+The shared `SensorModelCoordinator` model defines the table sections and their order. For unambiguous readings, the physical component and measurement type are sufficient. For other readings, the source specifies placement through `SensorPlacement` and an existing `SensorDisplayGroup`. For example, core voltage requests belong in `CoreVid`, power rail readings and PPT/TDC/EDC budgets in `RailPower`, and the memory controller clock in `MemoryController` under RAM. When adding a profile, choose existing categories based on what the readings represent. Sensor identifiers refer to channels independently of their position in the table.
 
-## Сборка и запуск
+## Build and run
 
-Нужны компилятор C++20, CMake 3.21+, Ninja, Qt 6 Widgets, Qt 6 SVG (`qt6-svg-dev` в Ubuntu), Qt 6 LinguistTools и заголовки libsensors (`libsensors-dev` в Ubuntu). Проверено с GCC 15.2.0, CMake 4.2.3, Ninja 1.13.2, Qt 6.10.2 и libsensors 3.6.2 на Ubuntu 26.04.1.
+The build requires a C++20 compiler, CMake 3.21 or newer, Ninja, Qt 6 Widgets, Qt 6 SVG (`qt6-svg-dev` on Ubuntu), Qt 6 LinguistTools, and the libsensors development headers (`libsensors-dev` on Ubuntu). The project was tested on Ubuntu 26.04.1 with GCC 15.2.0, CMake 4.2.3, Ninja 1.13.2, Qt 6.10.2, and libsensors 3.6.2.
 
-Команды выполняются в корне проекта обычным пользователем:
+Run the following commands from the project root as a regular user.
 
 ```bash
 cmake -S . -B build/debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -35,13 +24,13 @@ cmake --build build/debug
 ./build/debug/linux-hw-monitor
 ```
 
-В текущей Wayland-сессии Qt выбирает платформу автоматически; для явной проверки:
+Qt selects the platform automatically in the current Wayland session. To select Wayland explicitly for testing, run the following command.
 
 ```bash
 QT_QPA_PLATFORM=wayland ./build/debug/linux-hw-monitor
 ```
 
-Release:
+For a Release build, run the following commands.
 
 ```bash
 cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -49,11 +38,11 @@ cmake --build build/release
 ./build/release/linux-hw-monitor
 ```
 
-В Qt Creator открыть `CMakeLists.txt`, выбрать уже настроенный Desktop kit Qt 6 и каталог сборки. Проект не требует qmake или Qt Designer.
+In Qt Creator, open `CMakeLists.txt`, select an existing Qt 6 Desktop kit, and choose a build directory. The project requires neither qmake nor Qt Designer.
 
-### Опциональный RAPL Helper
+### Optional RAPL helper
 
-Для Ubuntu соберите устанавливаемый пакет из Release. В пакет входят монитор, помощник RAPL, systemd-юниты и действие PolicyKit.
+On Ubuntu, you can build an installable package from the Release build. It includes the monitor, the RAPL helper, systemd units, and a PolicyKit action.
 
 ```bash
 cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release
@@ -61,21 +50,21 @@ cmake --build build/release --target lhm-deb
 sudo apt install ./build/release/garantdevlab-linux-hw-monitor_0.2.0-1_amd64.deb
 ```
 
-Полная версия выпуска задаётся строкой `lhm_release_version` в `CMakeLists.txt`. Она используется в окне «О программе», `--version`, диагностическом JSON и метаданных пакета. При изменении строки CMake обновляет версию и в существующем каталоге сборки.
+The `lhm_release_version` setting in `CMakeLists.txt` defines the full release version. It is used in the About dialog, `--version` output, diagnostic JSON, and package metadata. Changing the setting also updates the version in an existing CMake build directory.
 
-Для универсального пакета с модулями для проверенных ядер используйте [рецепт сборки](packaging/universal/README.md). Команда установки из каталога `output` сборщика:
+To build the universal package with modules for the tested kernels, follow the [packaging instructions](packaging/universal/README.md). Run the following command from the packager's `output` directory.
 
 ```bash
 sudo apt install ./garantdevlab-linux-hw-monitor-universal_0.2.0-1_amd64.deb
 ```
 
-[Проверенные конфигурации и версии LHM](packaging/universal/HARDWARE-ACCEPTANCE.md#tested-configurations).
+See [tested configurations and LHM versions](packaging/universal/HARDWARE-ACCEPTANCE.md#tested-configurations).
 
-При первой установке через `sudo apt install` пакет подключает ATA-помощник для учётной записи, которая запустила `sudo`. У сокета режим `0600`. Ранее настроенный доступ сохраняется. SATA SMART читается при обращении монитора к поддерживаемому диску.
+On first installation through `sudo apt install`, the package configures the ATA helper for the account that invoked `sudo`. Its socket uses mode `0600`. Any previously configured access is preserved. The monitor reads SATA SMART when it queries a supported drive.
 
-Откройте Linux Hardware Monitor из меню приложений обычным пользователем. Нажмите «Подключить измерение мощности CPU…» и подтвердите настройку в системном окне. Можно выбрать «Позже» и подключить помощник кнопкой во вкладке «Общие» настроек. При успешной настройке systemd запускает сокет сейчас и при загрузке. Монитор проверяет IPC и показывает число прочитанных доменов. Изменение учётной записи, уже назначенной помощнику, остаётся административной операцией.
+Open Linux Hardware Monitor from the application menu as a regular user. Click the button to enable CPU power measurement and confirm in the system dialog. You can also defer setup and enable the helper later from the **General** settings tab. After successful setup, systemd starts the socket immediately and at boot. The monitor checks IPC and displays the number of domains it can read. Changing the account already assigned to the helper requires administrator privileges.
 
-Обычная установка CMake включает GUI, RDPRU probe и встроенный графический тест диагностики. Для сборки графического теста нужны заголовки EGL и GLES (`libegl-dev` и `libgles-dev` в Ubuntu). Без них графический этап сохраняет статус недоступности. Для подготовки отдельного системного компонента RAPL укажите `rapl-helper` явно. Helper передаёт CPU Package Power и, при наличии поддерживаемого PMU, мощность физических ядер.
+A standard CMake installation includes the GUI, the RDPRU probe, and the built-in graphics diagnostic test. Building the graphics test requires EGL and GLES headers (`libegl-dev` and `libgles-dev` on Ubuntu). The graphics stage reports that it is unavailable when those headers are missing. To stage the RAPL helper as a separate system component, specify `rapl-helper` explicitly. The helper reports CPU package power and, on a supported PMU, physical core power.
 
 ```bash
 cmake --build build/release --target lhm-rapl-helper
@@ -83,15 +72,15 @@ stage=$(mktemp -d)
 DESTDIR="$stage" cmake --install build/release --prefix /usr --component rapl-helper
 ```
 
-Эта команда формирует каталог поставки без запуска systemd. Установка компонента сама по себе не открывает сокет. Администратор отдельно выбирает UID и включает активацию по сокету.
+These commands create a staging directory without starting systemd. Socket activation requires an administrator to select a UID and enable the socket separately.
 
-### Опциональный помощник ATA SMART
+### Optional ATA SMART helper
 
-Помощник читает температуру, ATA Device Statistics и сырые счётчики SMART подтверждённых моделей SATA. Температура обновляется каждые 10 секунд, накопленные объёмы считываются раз в минуту. При недоступности прямого замера температуры приложение показывает последний доступный снимок UDisks2. Обычное приложение обращается к помощнику через системный сокет, доступный одному выбранному администратором UID.
+The helper reads temperature, ATA Device Statistics, and raw SMART counters from confirmed SATA models. It updates temperature every 10 seconds and accumulated totals once a minute. When direct temperature measurement is unavailable, the application shows the last available UDisks2 snapshot. The application connects to the helper through a system socket that is accessible to one administrator-selected UID.
 
-Для SSDPR-CL100-960-G3 с SBFMLA.5 и KINGSTON SA400S37120G с SBFKB1D1 полный снимок протокола `LHM-ATA-3` включает два счётчика дефектных блоков NAND из атрибута SMART 170. Они обновляются раз в минуту. Помощники предыдущей версии продолжают отдавать температуру и объёмы. Для новых счётчиков требуется обновить бинарник помощника.
+On the SSDPR-CL100-960-G3 with SBFMLA.5 firmware and the KINGSTON SA400S37120G with SBFKB1D1 firmware, the full `LHM-ATA-3` protocol snapshot includes two NAND defective-block counters from SMART attribute 170. They update once a minute. Older helpers still report temperatures and totals. The new counters require an updated helper binary.
 
-Соберите и подготовьте системные файлы обычным пользователем из корня проекта.
+Build the helper and stage its system files from the project root as a regular user.
 
 ```bash
 cmake --build build/release --target lhm-ata-smart
@@ -99,7 +88,7 @@ ata_stage=$(mktemp -d)
 DESTDIR="$ata_stage" cmake --install build/release --prefix /usr --component ata-smart-helper
 ```
 
-Следующие команды устанавливают подготовленные файлы и разрешают опрос текущему пользователю. Выполняйте их из сеанса этого пользователя с доступом к `sudo`.
+The following commands install the staged files and authorize the current user to query the helper. Run them from that user's session with `sudo` access.
 
 ```bash
 ata_uid=$(id -u)
@@ -112,13 +101,13 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now lhm-ata-smart.socket
 ```
 
-После изменения `SocketUser` выполните `sudo systemctl restart lhm-ata-smart.socket`. Чтобы отключить опрос, выполните `sudo systemctl disable --now lhm-ata-smart.socket`. После срабатывания ограничения systemd на частые активации восстановите сокет командой `sudo systemctl restart lhm-ata-smart.socket`.
+After changing `SocketUser`, run `sudo systemctl restart lhm-ata-smart.socket`. To disable polling, run `sudo systemctl disable --now lhm-ata-smart.socket`. If systemd limits repeated activations, use `sudo systemctl restart lhm-ata-smart.socket` to restore the socket.
 
-### Снимок таймингов UMC при загрузке
+### UMC timings snapshot at boot
 
-Опциональная служба `lhm-umc-snapshot.service` предназначена для проверенного профиля Ryzen 9 5950X, B550 AORUS PRO V2 F18, DDR4-3600 и ядра Ubuntu `7.0.0-43.43-generic`. Она один раз за загрузку запускает проверенный сборщик до старта дисплейного менеджера. Сборщик загружает пробник на время чтения, выгружает его и публикует `/run/lhm-umc/timings-v3` с boot ID. Обычный GUI получает этот снимок через системный RAPL Helper под UID пользователя. Если окно уже было открыто при установке службы, его нужно открыть заново.
+The optional `lhm-umc-snapshot.service` is intended for the tested profile with a Ryzen 9 5950X, a B550 AORUS PRO V2 with F18 firmware, DDR4-3600, and the Ubuntu `7.0.0-43.43-generic` kernel. It runs the validated collector once per boot before the display manager starts. The collector loads the probe for the duration of the read, unloads it, and publishes `/run/lhm-umc/timings-v3` with the boot ID. The GUI retrieves the snapshot through the system RAPL helper using the user's UID. If the window was already open when the service was installed, reopen it.
 
-Для универсального пакета используйте [исходный рецепт упаковки](packaging/universal/README.md): он собирает поставляемые модули и включает действующие службы. Следующий пример предназначен только для отдельной сборки пробника на указанном выше проверенном ядре.
+For the universal package, use the [packaging recipe](packaging/universal/README.md). It builds the shipped modules and includes the services. The following example is for building the probe separately on the tested kernel listed above.
 
 ```bash
 stage=$(mktemp -d)
@@ -127,7 +116,7 @@ make -C "/lib/modules/$(uname -r)/build" M="$stage" W=1 modules
 sha256sum "$stage/lhm_umc_word_probe.ko" packaging/umc/collect.py
 ```
 
-Сохраните полученные хеши вместе с параметрами собственной сборки. Для отдельной установки администратор размещает файлы в системных каталогах и включает службу.
+Keep the resulting checksums with your build settings. To install the probe separately, an administrator installs the files in the system directories and enables the service.
 
 ```bash
 sudo install -D -m 0644 packaging/umc/collect.py /usr/local/libexec/linux-hw-monitor/umc/collect.py
@@ -139,11 +128,11 @@ systemctl status lhm-umc-snapshot.service
 journalctl -b -u lhm-umc-snapshot.service
 ```
 
-Служба пропускает другое ядро и проверяет точный профиль перед чтением. Пробник внешний и неподписанный. Его загрузка может выставить флаги taint ядра до следующей перезагрузки. Чтобы отключить сбор и удалить снимок текущей загрузки, выполните `sudo systemctl disable --now lhm-umc-snapshot.service`.
+The service skips other kernels and checks the exact hardware profile before reading. The probe is an unsigned, out-of-tree module. Loading it may set kernel taint flags until reboot. To stop collection and remove the current boot's snapshot, run `sudo systemctl disable --now lhm-umc-snapshot.service`.
 
-### VID ядер и Effective VID
+### Core VID and effective VID
 
-Служба `lhm-cpu-vid.service` предназначена для Ryzen 9 5950X / B550 AORUS PRO V2 / F18 на `7.0.0-43-generic`. Она публикует снимок раз в секунду. Для VID ядра сборщик читает `0xC0010293` с первого потока SMT. Отдельный модуль читает Effective VID из `0x5A050` через `amd_smn_read`. Обычный GUI читает снимок `/run/lhm-cpu-vid/frame.json`.
+The `lhm-cpu-vid.service` is intended for the Ryzen 9 5950X, B550 AORUS PRO V2, and F18 firmware on `7.0.0-43-generic`. It publishes a snapshot once a second. For core VID, the collector reads `0xC0010293` from the first SMT thread. A separate module reads effective VID from `0x5A050` through `amd_smn_read`. The GUI reads the snapshot at `/run/lhm-cpu-vid/frame.json`.
 
 ```bash
 vid_build=$(mktemp -d)
@@ -160,13 +149,13 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now lhm-cpu-vid.service
 ```
 
-Чтобы остановить опрос, выполните `sudo systemctl disable --now lhm-cpu-vid.service`. Отключённая служба не создаёт снимок, даже если модуль загружен.
+To stop polling, run `sudo systemctl disable --now lhm-cpu-vid.service`. A disabled service produces no snapshot, even if the module is loaded.
 
-### Базовая частота ЦП (BCLK)
+### CPU base clock (BCLK)
 
-На проверенном стенде `lhm-rsmu.service` читает четыре регистра FCH при старте сеанса и после выхода из сна. Для строки BCLK используется настроенная опорная частота режима `RefClk Mode=0`. Снимки без данных FCH дают прочерк для BCLK. FCLK и UCLK берутся из PM Table в МГц.
+On the tested system, `lhm-rsmu.service` reads four FCH registers at the start of a session and after resuming from sleep. The BCLK row uses the configured reference frequency for `RefClk Mode=0`. Snapshots without FCH data display a dash for BCLK. FCLK and UCLK come from the PM Table in MHz.
 
-Для обновления уже установленной службы на Ryzen 9 5950X / B550 AORUS PRO V2 / F18 с ядром `7.0.0-43-generic` соберите и установите помощник вместе со сборщиком и unit-файлом:
+To update an installed service on a Ryzen 9 5950X with a B550 AORUS PRO V2, F18 firmware, and the `7.0.0-43-generic` kernel, build and install the helper, collector, and unit file.
 
 ```bash
 cmake --build build/debug --target lhm-fch-read
@@ -177,63 +166,63 @@ sudo systemctl daemon-reload
 sudo systemctl restart lhm-rsmu.service
 ```
 
-Unit разрешает чтение `/dev/mem` сборщику, а помощник отображает одну страницу FCH только для чтения. Приложение получает регистры из существующего снимка службы.
+The unit grants the collector read access to `/dev/mem`, and the helper maps one FCH page in read-only mode. The application obtains the register values from the existing service snapshot.
 
-## Границы публичных исходников
+## Public source tree
 
-Версия 0.2.0-1 содержит приложение, системные и диагностические помощники, исходники модулей, DKMS, патчи, рецепты сборки и сторонние уведомления. Внутренние регрессионные тесты, QtTest, фикстуры, генераторы тестовых данных, эталоны, исследовательские сценарии и отчёты хранятся отдельно от публичного дерева и не нужны для сборки приложения. Пользовательский **Автотест ЦП**, запись диагностики и открытие внешних архивов остаются штатными функциями. [Запись и автотест](docs/diagnostics/diagnostic-session/README.md) · [Внешние архивы](packaging/universal/REPLAY.md).
+Version 0.2.0-1 includes the application, system and diagnostic helpers, module sources, DKMS, patches, build recipes, and third-party notices. Internal regression tests, QtTest, fixtures, test data generators, reference data, research scripts, and reports are kept outside the public tree. The application can be built without them. The **CPU self-test**, diagnostic recording, and opening external archives remain available in the application. See [recording and CPU self-test](docs/diagnostics/diagnostic-session/README.md) and [external archives](packaging/universal/REPLAY.md).
 
-Полные закреплённые сторонние исходные архивы и их исходные уведомления сохраняются целиком, в том числе если они содержат собственные upstream-тесты. [Материалы исходной поставки](docs/legal/RELEASE-MATERIALS.md).
+Pinned third-party source archives and their original notices are kept intact, including any upstream tests they contain. See [release source materials](docs/legal/RELEASE-MATERIALS.md).
 
-## Плотная таблица
+## Compact sensor table
 
-Системное семейство шрифта, начальные 9 pt, строка 18 логических px и заголовок 23 px на проверенной системе. Высоты вычисляются по метрикам шрифта и увеличиваются вместе с ним; Qt масштабирует физические пиксели. Включён OpenType `tnum`, если шрифт его поддерживает. Девять компактных обозначений типов кэшируются в делегате; Widgets внутри ячеек не создаются.
+On the tested system, the table uses the system font at 9 pt by default, with 18 logical pixel rows and 23 logical pixel headers. Heights are derived from font metrics and grow with the font size. Qt handles scaling to physical pixels. OpenType `tnum` is enabled when the font supports tabular figures. The item delegate caches nine compact type indicators. Cells are drawn without individual widgets.
 
-Числа выровнены вправо, имена влево. Все пять столбцов можно вручную менять независимо в каждой панели. До ручной настройки ширина имени подстраивается под окно; после настройки ширины сохраняются и не расширяются от обновления значений. Полный текст доступен через tooltip, обрезанный текст показан с многоточием.
+Numbers are right-aligned and names are left-aligned. All five columns can be resized independently in each panel. The name column initially adapts to the window width. After manual resizing, widths are saved and changes in readings do not widen the columns. Truncated text displays an ellipsis, and the full text is available in a tooltip.
 
-Состояния различаются текстом: Fresh — обычное значение, Stale — `[~]` и курсив, Unavailable — `—`, Error — `! Ошибка` и полужирный текст. Измеренный `0 RPM` остаётся нулём. Selection использует Qt-палитру, hover обновляет только старую/новую строку и сбрасывается при прокрутке/раскрытии.
+Reading states have distinct text styles. Fresh readings use regular text. Stale readings use `[~]` and italics. Unavailable readings show `—`. Errors show `! Error` in bold. A measured `0 RPM` remains zero. Selection uses the Qt palette. Hover updates only the previously and currently hovered rows and resets on scrolling or expansion.
 
-## Компоновка окна
+## Window layout
 
-Кнопки `1 | 2 | 3` в верхней панели мгновенно меняют число видимых таблиц. Разделители можно перетаскивать мышью; видимые панели не схлопываются. На первом открытии режима ширина делится поровну. При переходах 2→1→2 и 3→1→3 размеры текущего режима сохраняются и масштабируются QSplitter под доступную геометрию. Повторное нажатие активного режима размеры не сбрасывает.
+The toolbar buttons `1 | 2 | 3` immediately change the number of visible tables. Dividers are draggable, and visible panels stay open. The panels share the width equally the first time a layout is selected. When switching 2→1→2 or 3→1→3, the previous sizes for that layout are restored and QSplitter scales them to the available space. Clicking the active layout button leaves its sizes as set.
 
-Три QTreeView создаются один раз. У каждой панели своя проекция единого SensorTreeModel. Скрытые панели сохраняют собственные заголовки и размеры столбцов. При нехватке ширины горизонтальная прокрутка появляется внутри отдельных таблиц. На узких панелях часть столбцов доступна через неё; окно не растягивается до суммы ширин всех пяти заголовков каждой панели.
+The three QTreeView instances are created once. Each panel has its own projection of a shared SensorTreeModel. Hidden panels retain their headers and column widths. If a panel is too narrow, its table scrolls horizontally so the remaining columns are accessible. The window can stay narrower than the combined width of all columns.
 
-Панели заполняются слева направо в исходном порядке. Заголовки «Продолжение» повторяют цепочку групп, а каждый датчик занимает одну строку. Любой заголовок управляет раскрытием своей группы во всех панелях. Если строки выходят за пределы окна, последняя панель прокручивает остаток списка.
+Panels are filled from left to right in source order. Continuation headers repeat the group hierarchy, and each sensor occupies one row. Clicking any instance of a group header controls that group's expansion in every panel. If the list exceeds the window height, the last panel scrolls through the remaining rows.
 
-## Настройки приложения
+## Application settings
 
-Язык интерфейса выбирается на первой вкладке настроек. English используется по умолчанию. Доступны English, Русский, Deutsch, Français, Español, 简体中文 и العربية; язык применяется после подтверждения, пока окно открыто, и сохраняется после перезапуска. Арабский включает RTL, остальные языки возвращают LTR. Числовая локаль остаётся системной, независимо от языка интерфейса; формат JSON и параметры CLI не локализуются. Каталоги охватывают интерфейс и сообщения командной строки. Редактируемые каталоги находятся в `translations/`, цель `update_translations` обновляет список строк, а сборка встраивает скомпилированные каталоги.
+Choose the interface language on the first settings tab. English is the default. Available languages are English, Русский, Deutsch, Français, Español, 简体中文, and العربية. Confirm the selection to apply it while the window is open and keep it across restarts. Arabic enables a right-to-left layout, and the other languages use left-to-right layout. Number formatting follows the system locale independently of the interface language. JSON formatting and CLI arguments remain language-independent. The catalogs cover the interface and command-line messages. Editable catalogs live in `translations/`. The `update_translations` target refreshes the list of strings, and the build embeds the compiled catalogs.
 
-Шестерёнка на панели инструментов открывает вкладки «Общие», «Мониторинг» и «Интерфейс». «Применить» подтверждает весь черновик и оставляет окно открытым. «ОК» также закрывает диалог. «Отмена» отбрасывает правки, сделанные после последнего подтверждения. Кнопка «По умолчанию» заполняет черновик заводскими настройками всего приложения, включая стандартный набор до десяти штатных плиток мониторинга и их визуализации. «Применить» или «ОК» также сбрасывает размеры плиток, цвета, шкалы, графики, пороги, расположение таблицы и окна, статистику и историю. Сохранённые пользовательские сверки и ранее экспортированные файлы не удаляются. До подтверждения сброс отменяется кнопкой «Отмена». Если первоначальное обнаружение ещё идёт, штатные плитки подбираются после его завершения.
+The toolbar gear opens the **General**, **Monitoring**, and **Interface** tabs. **Apply** saves all pending changes and leaves the dialog open. **OK** also closes the dialog. **Cancel** discards edits made since the last confirmation. The defaults button loads factory settings into the draft for the entire application, including the default set of up to ten built-in monitoring tiles and their visualizations. Confirming that reset with **Apply** or **OK** also resets tile sizes, colors, scales, charts, thresholds, table and window layout, statistics, and history. Saved user verifications and previously exported files are preserved. Before confirmation, **Cancel** dismisses the reset. If initial discovery is still running, default tiles are selected once discovery finishes.
 
-Число панелей, плотность, размер шрифта, чередование строк, подсветка и иконки применяются сразу. Основной интервал составляет 2000 мс по умолчанию и меняется на ходу после «Применить» или «ОК» для libsensors, NVML, системной телеметрии, активности дисков/сети и SMU в обычном режиме. RAPL, VID и SMART сохраняют собственные интервалы. Числа плиток и новые записи истории следуют своим источникам; плавная анимация и движение временной шкалы графика не являются новым опросом датчика. Для источников категории Slow предусмотрен интервал 10 с. Кнопка «Сбросить статистику» на вкладке «Мониторинг» очищает минимум, максимум и среднее сразу, сохраняя текущие показания и черновик настроек. Подтверждённые параметры и выбор кнопками `1 | 2 | 3` сохраняются через QSettings в `$XDG_CONFIG_HOME/GarantDevLab/LinuxHardwareMonitor.ini`. По умолчанию `$XDG_CONFIG_HOME` соответствует `~/.config`.
+Panel count, density, font size, alternating rows, highlighting, and icons update immediately. The main polling interval defaults to 2000 ms. Changing it takes effect after **Apply** or **OK** for libsensors, NVML, system telemetry, disk and network activity, and SMU in normal operation. RAPL, VID, and SMART keep their own intervals. Tile values and new history entries follow the underlying source. Smooth animations and the chart's moving time axis run independently of sensor polling. Slow sources use a 10-second interval. The statistics reset button on the **Monitoring** tab clears the minimum, maximum, and average immediately while preserving current readings and pending settings. Confirmed settings and the `1 | 2 | 3` selection are saved through QSettings in `$XDG_CONFIG_HOME/GarantDevLab/LinuxHardwareMonitor.ini`. `$XDG_CONFIG_HOME` defaults to `~/.config`.
 
-При закрытии сохраняются размеры окна, максимизация, пропорции режимов 2 и 3, настроенные вручную столбцы и свёрнутые группы с устойчивыми ключами. В Wayland размещение окна определяет композитор. Свёрнутый запуск можно запросить в настройках или передать исполняемому файлу `--start-minimized`.
+Closing the application saves the window size, maximized state, proportions for the two- and three-panel layouts, manually adjusted columns, and collapsed groups identified by stable keys. On Wayland, the compositor controls window placement. To start minimized, use the settings option or pass `--start-minimized` to the executable.
 
-Переключатель «Запускать вместе с системой» управляет записью `io.garantdevlab.LinuxHardwareMonitor.desktop` в пользовательском каталоге `$XDG_CONFIG_HOME/autostart`. Запись запускает текущий исполняемый файл. Если перенести сборку, подтвердите настройку автозапуска для нового пути.
+The startup toggle manages `io.garantdevlab.LinuxHardwareMonitor.desktop` in the user's `$XDG_CONFIG_HOME/autostart` directory. The entry launches the current executable. If you move the build, confirm the startup setting again to update the path.
 
-## Структура и границы
+## Project structure and behavior
 
-- `src/main.cpp` — создание QApplication, сообщения о нештатной ошибке старта.
-- `src/app/` — время жизни окна, цикл событий и стандартное Qt-логирование в stderr.
-- `src/core/` — типы показаний и типизированная конфигурация приложения.
-- `src/sensors/` — интерфейс источника, менеджер фонового опроса и backend libsensors.
-- `src/models/` — исходное дерево SensorTreeModel и проекции SensorPanelModel.
-- `src/ui/` — окно, SensorPanelLayout, общий SensorTreeView, метрики и SensorItemDelegate.
+- `src/main.cpp` creates QApplication and reports unexpected startup failures.
+- `src/app/` manages the window lifecycle, the event loop, and standard Qt logging to stderr.
+- `src/core/` defines reading types and typed application configuration.
+- `src/sensors/` contains the source interface, the background polling manager, and the libsensors backend.
+- `src/models/` contains the source SensorTreeModel and the SensorPanelModel projections.
+- `src/ui/` contains the window, SensorPanelLayout, the shared SensorTreeView, layout metrics, and SensorItemDelegate.
 
-`SensorId` хранит source/component/channel/quantity. LibSensorsSource формирует ключ из локальной топологии и исходного имени feature. При перестановке или замене оборудования может потребоваться повторное сопоставление.
+`SensorId` stores the source, component, channel, and quantity. LibSensorsSource derives its key from the local hardware topology and the original feature name. Hardware changes may require remapping.
 
-Физическая группа использует локальную топологию, а её заголовок берётся из доступных метаданных устройства. Состояние раскрытия групп и подгрупп сохраняется между запусками. Исходные имена каналов остаются в подсказках.
+Physical groups follow the local hardware topology and use available device metadata for their titles. Group and subgroup expansion states persist across launches. Tooltips retain the original channel names.
 
-`SensorReading` использует `std::optional<double>` и сохраняет измеренный ноль. Время получения хранится отдельно от обновления интерфейса. Статус показания принимает значения Fresh, Stale, Unavailable и Error. Метаданные сохраняют имя, компонент, источник, исходное обозначение и исходную и нормализованную единицы. Показание устаревает через три действующих интервала источника. Статистика сеанса хранится в памяти и учитывает новые конечные показания Fresh.
+`SensorReading` uses `std::optional<double>` and preserves measured zeros. The acquisition timestamp is stored separately from UI updates. Reading states are Fresh, Stale, Unavailable, and Error. Metadata retains the name, component, source, original designation, and both the original and normalized units. A reading becomes stale after three of its source's active polling intervals. Session statistics are held in memory and include new, finite Fresh readings.
 
-Менеджер вызывает `discover()` и `read()` в отдельном рабочем потоке источника. В обычном режиме регистрируется libsensors. Утилиты SMART и библиотеки NVML и libudev не входят в зависимости сборки.
+The manager calls `discover()` and `read()` in a worker thread dedicated to each source. In normal operation, libsensors is registered. SMART utilities and the NVML and libudev libraries are not build dependencies.
 
-Приложение предназначено для чтения показаний обычным пользователем; управление оборудованием отсутствует. Запуск от root не требуется.
+The application reads sensor values as a regular user and provides no hardware controls. Root privileges are unnecessary for running the application.
 
-### Начальный мониторинг нового профиля
+### Default monitoring tiles for new profiles
 
-Новый профиль один раз получает до десяти штатных плиток после первого обнаружения и начальных отсчётов источников: температура и загрузка ЦП, сводная карта частот ядер, RAM, температура и ввод/вывод системного накопителя, температура уже активной GPU, приём и передача основного сетевого интерфейса. Недоступные поля заменяются доступной RAM, занятостью системного диска или загрузкой уже активной GPU; итог может содержать менее десяти плиток. Нулевые свежие отсчёты допустимы. Если физический корневой диск или основной интерфейс не определены однозначно, связанные показатели пропускаются. Дополнительные источники, Polkit и пробуждение GPU для подбора не используются.
+A new profile gets up to ten standard tiles once, after initial discovery and the first source readings. The default selection covers CPU temperature and utilization, a core-clock overview heat map, RAM, system drive temperature and I/O, temperature for an already active GPU, and receive and transmit rates for the primary network interface. If those readings are unavailable, the application may substitute available RAM, system drive utilization, or utilization for an already active GPU. The resulting layout may contain fewer than ten tiles. Fresh zero readings are valid. When the physical root drive or primary network interface cannot be identified unambiguously, the corresponding readings are skipped. The selection process uses no additional sources, Polkit prompts, or GPU wake-ups.
 
-Выбор и визуализации сохраняются вместе с отметкой завершения. Прежние профили, в том числе пустые, не заполняются. Очистка и смена языка не возвращают начальные плитки. Открытая форма настроек откладывает автоматическое заполнение; применение её текущего списка (включая пустой) подтверждает пользовательскую раскладку, отмена позволяет завершить первоначальный подбор. Выбранная стартовая страница не меняется.
+The selected readings and visualizations are saved with a flag marking setup complete. Existing profiles are left as configured, including intentionally empty profiles. Clearing the layout or changing the interface language does not restore the initial tiles. An open settings dialog defers automatic selection. Applying its current list, even an empty one, confirms the user's layout. Canceling lets initial selection finish. The chosen startup page remains as configured.
