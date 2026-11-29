@@ -45,6 +45,12 @@ Then open **Linux Hardware Monitor** from your application menu as your usual de
 
 Customize the dashboard with live charts, gauges, and heat maps for the readings you want to follow.
 
+### Visualization options
+
+<a href="docs/screenshots/dashboard-visualizations.png"><img src="docs/screenshots/dashboard-visualizations.png" width="100%" alt="Custom dashboard with numerical readings, live disk and network charts, indicator bars, a CPU temperature gauge, circular indicators, and a core-clock heat map"></a>
+
+Choose from numerical readings, live charts, bars, gauges, circular indicators, and heat maps to build your own monitoring dashboard.
+
 ### More screenshots
 
 | Sensor table | Monitoring dashboard |
